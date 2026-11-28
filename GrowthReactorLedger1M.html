@@ -403,7 +403,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <b id="sideCount">0:00:00</b>
         <small id="sideSub">Day 1 · Sat, Nov 28 · 4 PM – 12 AM</small>
       </div>
-      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$1,000.00</b></div>
+      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$1,150.00</b></div>
     </div>
   </aside>
   <main class="main">
@@ -417,7 +417,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $1,000 → $1,000,000 · 25.47% a day ÷ 8 hrs = 3.184% an hour · start time picked per day (default 4 PM) · from Nov 28 · reinvest 90% / withdraw 10%</p>
+        <p class="sub" id="sub">Projection · $1,150 → $1,000,000 · 25.47% a day ÷ 8 hrs = 3.184% an hour · start time picked per day (default 4 PM) · from Nov 28 · reinvest 90% / withdraw 10%</p>
       </div>
     </div>
   </header>
@@ -448,7 +448,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </div>
     </div>
 
-    <p class="split" id="splitLine"><b>$1,000.00 × 25.47% = $254.70</b> target for day 1 <span>÷ 8 hours =</span> <b>$31.84 an hour</b></p>
+    <p class="split" id="splitLine"><b>$1,150.00 × 25.47% = $292.91</b> target for day 1 <span>÷ 8 hours =</span> <b>$36.61 an hour</b></p>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
       <div class="tbl-wrap" id="wrapDays"><table class="grid" id="tblDays"></table></div>
@@ -487,7 +487,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <svg id="dial" viewBox="0 0 400 400" role="group" aria-label="24-hour clock, midnight at the top, with the work shift marked"></svg>
         <div class="core">
           <div class="k">Projected balance</div>
-          <div class="big"><span id="liveMain">$1,000</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
+          <div class="big"><span id="liveMain">$1,150</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
           <div class="earned" id="earned">+$0.00 this shift</div>
           <div class="next" id="nextLine">Shift starts in 5h 00m</div>
         </div>
@@ -500,8 +500,8 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Sat, Nov 28 · 4 PM – 12 AM</span></div>
         <label class="startpick" for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-11-28"></select><span class="push" id="lgPush" hidden></span></label>
         <dl>
-          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$1,000.00</dd>
-          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$1,000.00</dd>
+          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$1,150.00</dd>
+          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$1,150.00</dd>
           <dt id="lgProfitLabel">Target 25.47% <small>whole shift</small></dt><dd id="lgProfit">$254.70</dd>
           <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$31.84</dd>
           <dt id="lgReLabel">Reinvest 90%</dt><dd id="lgRe">$229.23</dd>
@@ -586,9 +586,9 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const HOUR = 36e5, DAY = 864e5;
 // Each day has one work shift. Its start time is picked per day (default 4 PM New York); the daily target
 // is split evenly across the shift's hours, and the rest of the day's hours hold the balance still.
-const DEF = { bal: 1000, goal: 1000000, daily: 25.47, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} };
-const KEY = "growth-reactor-ledger:params:v17";
-const OLD16 = "growth-reactor-ledger:params:v16", OLD15 = "growth-reactor-ledger:params:v15", OLD14 = "growth-reactor-ledger:params:v14";
+const DEF = { bal: 1150, goal: 1000000, daily: 25.47, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} };
+const KEY = "growth-reactor-ledger:params:v18";
+const OLD17 = "growth-reactor-ledger:params:v17", OLD16 = "growth-reactor-ledger:params:v16", OLD15 = "growth-reactor-ledger:params:v15", OLD14 = "growth-reactor-ledger:params:v14";
 
 function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -618,16 +618,18 @@ function clean(src) {
 let P = clean(null);
 try {
   const raw = localStorage.getItem(KEY);
-  const v16 = raw ? null : JSON.parse(localStorage.getItem(OLD16) || "null");
+  const v17 = raw ? null : JSON.parse(localStorage.getItem(OLD17) || "null");
+  const v16 = raw || v17 ? null : JSON.parse(localStorage.getItem(OLD16) || "null");
   if (raw) P = clean(JSON.parse(raw));
-  else if (v16 && typeof v16 === "object") P = clean({ ...v16, defStart: 16 });   // keep settings, move the default to 4 PM
+  else if (v17 && typeof v17 === "object") P = clean({ ...v17, bal: 1150 });   // keep settings, start at $1,150
+  else if (v16 && typeof v16 === "object") P = clean({ ...v16, defStart: 16, bal: 1150 });   // keep settings, move the default to 4 PM
   else {
     const v15 = JSON.parse(localStorage.getItem(OLD15) || "null");
-    if (v15 && typeof v15 === "object") P = clean({ ...v15, defStart: 16 });
+    if (v15 && typeof v15 === "object") P = clean({ ...v15, defStart: 16, bal: 1150 });
     else {
       const old = JSON.parse(localStorage.getItem(OLD14) || "null");
       if (old && typeof old === "object") {
-        const m = { bal: old.bal, goal: old.goal, wd: old.wd };
+        const m = { bal: 1150, goal: old.goal, wd: old.wd };
         if (old.rate > 0) m.daily = Math.round((Math.pow(1 + old.rate / 100, 24) - 1) * 10000) / 100;
         const os = parseDate(old.start), oe = parseDate(old.end);
         if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
@@ -657,7 +659,7 @@ async function pushCloud() {
   if (cloudBusy) { cloudAgain = true; return; }
   cloudBusy = true; setSync("saving");
   try {
-    await cloud.set({ params: JSON.parse(JSON.stringify(P)), v: 2, savedAt: Date.now() });
+    await cloud.set({ params: JSON.parse(JSON.stringify(P)), v: 3, savedAt: Date.now() });
     setSync("saved");
   } catch (e) {
     const code = e && e.code;
@@ -683,7 +685,7 @@ async function initCloud() {
     const body = snap.exists ? snap.data() : null;
     if (editedEarly) { pushCloud(); return; }          // the viewer already changed something here: keep it
     if (body && body.params && typeof body.params === "object") {
-      P = clean(body.v === 2 ? body.params : { ...body.params, defStart: 16 });
+      P = clean(body.v === 3 ? body.params : body.v === 2 ? { ...body.params, bal: 1150 } : { ...body.params, defStart: 16, bal: 1150 });
       try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
       fillForm(); readForm(); rebuild(true);
       setSync("saved");
