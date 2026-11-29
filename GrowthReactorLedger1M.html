@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Oxanium:wght@500;700;800&display=swap">
 <style>
 /* Layout: HUD console with a side rail. Side: analog + digital New York clock with seconds and a shift countdown (sticky on wide screens, a card above the page on narrow ones).
-   Main: header → status chips + Day/Night switch → spreadsheet → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
+   Main: header with the PLAN SWITCH ($100K plan | $1M plan) → status chips + Day/Night switch → spreadsheet → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
+   Both plans live in this one page. The switch flips every panel to the other plan; each plan keeps its own settings and saves.
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
   --void:#05070e;
@@ -376,8 +377,23 @@ select.st:focus-visible{outline:2px solid var(--ion);outline-offset:1px}
   .grid thead .stc{z-index:4}
   .grid .sc2{box-shadow:none}
 }
+/* ---------- plan switch: flips the whole page between the two plans ---------- */
+.plan-switch{display:grid;gap:6px;min-width:0}
+.ps-k{font-family:var(--f-display);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.ps-opts{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
+.ps-btn{display:grid;gap:1px;text-align:left;min-width:124px;padding:9px 16px;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer;transition:background .2s,color .2s}
+.ps-btn + .ps-btn{border-left:1px solid var(--line)}
+.ps-btn b{font-family:var(--f-data);font-weight:700;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
+.ps-btn small{font-family:var(--f-data);font-size:11px;color:var(--faint)}
+.ps-btn:hover{color:var(--ink)}
+.ps-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+.ps-btn[aria-pressed="true"] small{color:var(--dim)}
+.ph-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.main.swap{animation:swapIn .35s ease-out}
+@keyframes swapIn{from{opacity:.4}to{opacity:1}}
+@media (max-width:600px){.plan-switch{flex:1 1 100%}.ps-opts{display:grid}.ps-btn{min-width:0}}
 footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin:0 auto}
-@media (prefers-reduced-motion:reduce){.orbit,.pulse,.seg-in{animation:none}.seg,.gauge-fill{transition:none}}
+@media (prefers-reduced-motion:reduce){.orbit,.pulse,.seg-in,.main.swap{animation:none}.seg,.gauge-fill,.ps-btn{transition:none}}
 </style>
 </head>
 <body>
@@ -417,7 +433,14 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $1,150 → $1,000,000 · 25.47% a day ÷ 8 hrs = 3.184% an hour · start time picked per day (default 4 PM) · from Nov 28 · reinvest 90% / withdraw 10%</p>
+        <p class="sub" id="sub">Projection · $1,150 → $100,000 · 15.55% a day ÷ 8 hrs = 1.944% an hour · start time picked per day (default 4 PM) · from Nov 28 · reinvest 90% / withdraw 10%</p>
+      </div>
+    </div>
+    <div class="plan-switch">
+      <span class="ps-k" id="psK">Plan</span>
+      <div class="ps-opts" role="group" aria-labelledby="psK">
+        <button type="button" class="ps-btn" data-plan="k100" aria-pressed="true"><b>$100K</b><small>15.55% a day</small></button>
+        <button type="button" class="ps-btn" data-plan="m1" aria-pressed="false"><b>$1M</b><small>25.47% a day</small></button>
       </div>
     </div>
   </header>
@@ -427,7 +450,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
     <span class="chip"><em>Day</em><b id="chDay">01 / 34</b></span>
     <span class="chip"><em>Shift</em><b id="chShift">4 PM – 12 AM</b></span>
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-    <span class="chip"><em>Target</em><b id="chRate">25.47%/day ÷ 8 = 3.184%/hr</b></span>
+    <span class="chip"><em>Target</em><b id="chRate">15.55%/day ÷ 8 = 1.944%/hr</b></span>
     <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <div class="seg-toggle mode" role="group" aria-label="Display mode">
       <button type="button" id="mDay" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3"/></svg>Day</button>
@@ -448,7 +471,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </div>
     </div>
 
-    <p class="split" id="splitLine"><b>$1,150.00 × 25.47% = $292.91</b> target for day 1 <span>÷ 8 hours =</span> <b>$36.61 an hour</b></p>
+    <p class="split" id="splitLine"><b>$1,150.00 × 15.55% = $178.83</b> target for day 1 <span>÷ 8 hours =</span> <b>$22.35 an hour</b></p>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
       <div class="tbl-wrap" id="wrapDays"><table class="grid" id="tblDays"></table></div>
@@ -502,18 +525,18 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <dl>
           <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$1,150.00</dd>
           <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$1,150.00</dd>
-          <dt id="lgProfitLabel">Target 25.47% <small>whole shift</small></dt><dd id="lgProfit">$254.70</dd>
-          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$31.84</dd>
-          <dt id="lgReLabel">Reinvest 90%</dt><dd id="lgRe">$229.23</dd>
-          <dt id="lgWdLabel">Withdraw 10% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$25.47</dd>
-          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$1,229.23</dd>
+          <dt id="lgProfitLabel">Target 15.55% <small>whole shift</small></dt><dd id="lgProfit">$178.83</dd>
+          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$22.35</dd>
+          <dt id="lgReLabel">Reinvest 90%</dt><dd id="lgRe">$160.94</dd>
+          <dt id="lgWdLabel">Withdraw 10% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$17.88</dd>
+          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$1,310.94</dd>
           <dt>Next payout in</dt><dd id="lgNext">13h 00m</dd>
           <dt>Withdrawn so far <small>finished days</small></dt><dd id="lgTotal">$0.00</dd>
         </dl>
       </div>
 
       <div class="panel goal">
-        <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$1,000,000</span></div>
+        <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$100,000</span></div>
         <div class="gauge" role="progressbar" aria-label="Progress to goal" aria-valuemin="0" aria-valuemax="100" id="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
         <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$999,000.00 to go</span></div>
         <div class="eta">
@@ -554,7 +577,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
     </div>
 
     <form class="panel" id="params" novalidate>
-      <div class="ph"><h2>Parameters</h2><button type="button" class="ghost" id="reset">Reset</button></div>
+      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$100K plan</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
       <div class="fields">
         <label for="pBal">Starting balance ($)<input id="pBal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pGoal">Goal ($)<input id="pGoal" type="number" min="1" step="any" inputmode="decimal"></label>
@@ -566,14 +589,15 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">25.47% ÷ 8 hours = 3.184% of the day's opening balance each hour.</p>
+      <p class="fine" id="pDerived">15.55% ÷ 8 hours = 1.944% of the day's opening balance each hour.</p>
       <div class="cust"><span id="custTx">Every day starts at the default time. Pick a different time for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Each day's target is a share of that day's opening balance, split evenly across the shift's hours. The payout happens when the shift ends. In the rest hours the balance holds still. If a day starts before the previous shift has ended, it starts when that shift ends. Times are New York.</p>
+      <p class="fine">These settings belong to the plan picked at the top. Each plan keeps its own, and Reset only resets that plan.</p>
       <p class="sync" id="sync" data-s="local">Saved in this browser.</p>
     </form>
   </section>
 
-  <footer>Projection only: every figure is calculated from the parameters on this page, not read from any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are.</footer>
+  <footer>Projection only: every figure is calculated from the parameters on this page, not read from any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. Two plans share this page; the Plan switch at the top flips between them.</footer>
   </main>
 </div>
 
@@ -586,16 +610,66 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const HOUR = 36e5, DAY = 864e5;
 // Each day has one work shift. Its start time is picked per day (default 4 PM New York); the daily target
 // is split evenly across the shift's hours, and the rest of the day's hours hold the balance still.
-const DEF = { bal: 1150, goal: 1000000, daily: 25.47, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} };
-const KEY = "growth-reactor-ledger:params:v18";
-const OLD17 = "growth-reactor-ledger:params:v17", OLD16 = "growth-reactor-ledger:params:v16", OLD15 = "growth-reactor-ledger:params:v15", OLD14 = "growth-reactor-ledger:params:v14";
 
 function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
+/* ---------- the two plans: same model, each with its own defaults, browser save and account save ---------- */
+const LS = "growth-reactor-ledger:params:";
+const PLAN_KEY = "growth-reactor-ledger:plan", TAB_KEY = "growth-reactor-ledger:tab";
+function readOld(v) {
+  try { const o = JSON.parse(localStorage.getItem(LS + v) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
+}
+function fromV14(old, m) {
+  const os = parseDate(old.start), oe = parseDate(old.end);
+  if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
+  return m;
+}
+const PLANS = {
+  // the $100,000 page (saved as v20 in the browser, version 5 in the account)
+  k100: {
+    DEF: { bal: 1150, goal: 100000, daily: 15.55, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} },
+    key: LS + "v20", doc: "plan", v: 5,
+    load() {
+      const raw = readOld("v20"); if (raw) return raw;
+      const v19 = readOld("v19"); if (v19) return { ...v19, daily: 15.55 };   // keep settings, 15.55% a day reaches $100,000 by Dec 31
+      const v18 = readOld("v18"); if (v18) return { ...v18, goal: 100000, daily: 15.55 };   // keep settings, goal $100,000 (until this plan has its own save)
+      const v17 = readOld("v17"); if (v17) return { ...v17, bal: 1150, goal: 100000, daily: 15.55 };
+      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 };
+      const old = readOld("v14"); if (old) return fromV14(old, { bal: 1150, goal: 100000, wd: old.wd, daily: 15.55 });
+      return null;
+    },
+    fromCloud(b) {
+      return b.v === 5 ? b.params : b.v === 4 ? { ...b.params, daily: 15.55 } : b.v === 3 ? { ...b.params, goal: 100000, daily: 15.55 } :
+        b.v === 2 ? { ...b.params, bal: 1150, goal: 100000, daily: 15.55 } : { ...b.params, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 };
+    }
+  },
+  // the $1,000,000 page (saved as v18 in the browser, version 3 in the account)
+  m1: {
+    DEF: { bal: 1150, goal: 1000000, daily: 25.47, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} },
+    key: LS + "v18", doc: "plan-1m", legacy: "plan", v: 3,
+    load() {
+      const raw = readOld("v18"); if (raw) return raw;
+      const v17 = readOld("v17"); if (v17) return { ...v17, bal: 1150 };   // keep settings, start at $1,150
+      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, bal: 1150 };   // keep settings, move the default to 4 PM
+      const old = readOld("v14");
+      if (old) {
+        const m = { bal: 1150, goal: old.goal, wd: old.wd };
+        if (old.rate > 0) m.daily = Math.round((Math.pow(1 + old.rate / 100, 24) - 1) * 10000) / 100;
+        return fromV14(old, m);
+      }
+      return null;
+    },
+    fromCloud(b) {
+      return b.v === 3 ? b.params : b.v === 2 ? { ...b.params, bal: 1150 } : { ...b.params, defStart: 16, bal: 1150 };
+    }
+  }
+};
+const hasPlan = (id) => Object.prototype.hasOwnProperty.call(PLANS, id);
+
 // keep only well-formed settings (used for browser storage and the account copy alike)
-function clean(src) {
-  const o = { ...DEF, starts: {} };
+function clean(src, id) {
+  const o = { ...PLANS[id].DEF, starts: {} };
   if (!src || typeof src !== "object") return o;
   const num = (v) => (typeof v === "number" ? v : parseFloat(v));
   if (num(src.bal) > 0) o.bal = num(src.bal);
@@ -615,32 +689,18 @@ function clean(src) {
   return o;
 }
 
-let P = clean(null);
-try {
-  const raw = localStorage.getItem(KEY);
-  const v17 = raw ? null : JSON.parse(localStorage.getItem(OLD17) || "null");
-  const v16 = raw || v17 ? null : JSON.parse(localStorage.getItem(OLD16) || "null");
-  if (raw) P = clean(JSON.parse(raw));
-  else if (v17 && typeof v17 === "object") P = clean({ ...v17, bal: 1150 });   // keep settings, start at $1,150
-  else if (v16 && typeof v16 === "object") P = clean({ ...v16, defStart: 16, bal: 1150 });   // keep settings, move the default to 4 PM
-  else {
-    const v15 = JSON.parse(localStorage.getItem(OLD15) || "null");
-    if (v15 && typeof v15 === "object") P = clean({ ...v15, defStart: 16, bal: 1150 });
-    else {
-      const old = JSON.parse(localStorage.getItem(OLD14) || "null");
-      if (old && typeof old === "object") {
-        const m = { bal: 1150, goal: old.goal, wd: old.wd };
-        if (old.rate > 0) m.daily = Math.round((Math.pow(1 + old.rate / 100, 24) - 1) * 10000) / 100;
-        const os = parseDate(old.start), oe = parseDate(old.end);
-        if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
-        P = clean(m);
-      }
-    }
-  }
-} catch (e) {}
+const PS = {};                                   // each plan's settings
+for (const id in PLANS) {
+  let src = null; try { src = PLANS[id].load(); } catch (e) {}
+  PS[id] = clean(src, id);
+  // give each plan its own saved copy from the first visit, so later edits to one plan never leak into the other
+  try { if (localStorage.getItem(PLANS[id].key) === null) localStorage.setItem(PLANS[id].key, JSON.stringify(PS[id])); } catch (e) {}
+}
+let cur = "k100";
+try { const a = localStorage.getItem(PLAN_KEY); if (hasPlan(a)) cur = a; } catch (e) {}
+let P = PS[cur];                                 // the plan on screen
 
-/* ---------- saving: this browser always, the viewer's account when available ---------- */
-let cloud = null, cloudTimer = 0, cloudBusy = false, cloudAgain = false, editedEarly = false;
+/* ---------- saving: this browser always, the viewer's account when available (each plan separately) ---------- */
 const SYNC_TX = {
   local: "Saved in this browser.",
   ready: "Your changes save to your account, so they follow you to any device where you're signed in.",
@@ -648,49 +708,71 @@ const SYNC_TX = {
   saved: "Saved to your account. Open this page on any device where you're signed in to see the same plan.",
   error: "Couldn't save to your account just now. Your changes are kept in this browser."
 };
+const CS = {};
+for (const id in PLANS) CS[id] = { ref: null, timer: 0, busy: false, again: false, edited: false, s: "local" };
 function setSync(s) { const n = $("sync"); n.dataset.s = s; n.textContent = SYNC_TX[s]; }
+function setPlanSync(id, s) { CS[id].s = s; if (id === cur) setSync(s); }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
-  editedEarly = true;
-  if (cloud) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 700); }
+  const id = cur, c = CS[id];
+  PS[id] = P;
+  try { localStorage.setItem(PLANS[id].key, JSON.stringify(P)); } catch (e) {}
+  c.edited = true;
+  if (c.ref) { clearTimeout(c.timer); c.timer = setTimeout(() => pushCloud(id), 700); }
+  renderSwitch();
 }
-async function pushCloud() {
-  if (!cloud) return;
-  if (cloudBusy) { cloudAgain = true; return; }
-  cloudBusy = true; setSync("saving");
+async function pushCloud(id) {
+  const c = CS[id];
+  if (!c.ref) return;
+  if (c.busy) { c.again = true; return; }
+  c.busy = true; setPlanSync(id, "saving");
   try {
-    await cloud.set({ params: JSON.parse(JSON.stringify(P)), v: 3, savedAt: Date.now() });
-    setSync("saved");
+    await c.ref.set({ params: JSON.parse(JSON.stringify(PS[id])), v: PLANS[id].v, savedAt: Date.now() });
+    setPlanSync(id, "saved");
   } catch (e) {
     const code = e && e.code;
-    if (code === "invalid_argument" || code === "revoked" || code === "not_granted") { cloud = null; setSync("local"); }
-    else setSync("error");
+    if (code === "invalid_argument" || code === "revoked" || code === "not_granted") { c.ref = null; setPlanSync(id, "local"); }
+    else setPlanSync(id, "error");
   }
-  cloudBusy = false;
-  if (cloudAgain) { cloudAgain = false; pushCloud(); }
+  c.busy = false;
+  if (c.again) { c.again = false; pushCloud(id); }
+}
+async function initPlanCloud(db, uid, id) {
+  const c = CS[id], pl = PLANS[id];
+  try {
+    const ref = db.doc("data/users/" + uid + "/" + pl.doc);
+    let timer;
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => { timer = setTimeout(() => rej({ code: "timeout" }), 10000); })]);
+    clearTimeout(timer);
+    c.ref = ref;
+    let body = snap.exists ? snap.data() : null, legacy = false;
+    // both original pages saved to one account record; the $1M plan picks up its own older save from there once
+    if (!(body && body.params) && pl.legacy) {
+      try {
+        const old = await db.doc("data/users/" + uid + "/" + pl.legacy).get();
+        const ob = old.exists ? old.data() : null;
+        if (ob && ob.params && typeof ob.params === "object" && !(ob.v > pl.v)) { body = ob; legacy = true; }
+      } catch (e) {}
+    }
+    if (c.edited) { pushCloud(id); return; }          // the viewer already changed this plan here: keep it
+    if (body && body.params && typeof body.params === "object") {
+      PS[id] = clean(pl.fromCloud(body), id);
+      try { localStorage.setItem(pl.key, JSON.stringify(PS[id])); } catch (e) {}
+      if (id === cur) { P = PS[id]; fillForm(); readForm(); rebuild(true); }
+      renderSwitch();
+      if (legacy) pushCloud(id); else setPlanSync(id, "saved");   // copy it into this plan's own record
+    } else setPlanSync(id, "ready");
+  } catch (e) { c.ref = null; setPlanSync(id, "local"); }
 }
 async function initCloud() {
   try {
     const C = window.claude;
     if (!C || typeof C.use !== "function") return;
-    editedEarly = false;
+    for (const id in CS) CS[id].edited = false;
     const [db, user] = await Promise.all([C.use("db"), C.use("user")]);
     const uid = user ? await user.id() : null;
     if (!db || !uid) return;
-    const ref = db.doc("data/users/" + uid + "/plan");
-    let timer;
-    const snap = await Promise.race([ref.get(), new Promise((_, rej) => { timer = setTimeout(() => rej({ code: "timeout" }), 10000); })]);
-    clearTimeout(timer);
-    cloud = ref;
-    const body = snap.exists ? snap.data() : null;
-    if (editedEarly) { pushCloud(); return; }          // the viewer already changed something here: keep it
-    if (body && body.params && typeof body.params === "object") {
-      P = clean(body.v === 3 ? body.params : body.v === 2 ? { ...body.params, bal: 1150 } : { ...body.params, defStart: 16, bal: 1150 });
-      try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
-      fillForm(); readForm(); rebuild(true);
-      setSync("saved");
-    } else setSync("ready");
-  } catch (e) { cloud = null; setSync("local"); }
+    await Promise.all(Object.keys(PLANS).map((id) => initPlanCloud(db, uid, id)));
+  } catch (e) { for (const id in CS) { CS[id].ref = null; setPlanSync(id, "local"); } }
 }
 
 /* ---------- day / night ---------- */
@@ -1349,7 +1431,7 @@ $("params").addEventListener("input", (e) => {
   const v = readForm(); if (v) { P = { ...v, starts: P.starts }; save(); rebuild(); }
 });
 $("params").addEventListener("submit", (e) => e.preventDefault());
-$("reset").addEventListener("click", () => { P = clean(null); fillForm(); readForm(); save(); rebuild(); });
+$("reset").addEventListener("click", () => { P = clean(null, cur); fillForm(); readForm(); save(); rebuild(); });
 $("clearStarts").addEventListener("click", () => { P.starts = {}; save(); rebuild(true); });
 function setScale(s) {
   scale = s;
@@ -1362,7 +1444,7 @@ $("scLog").addEventListener("click", () => setScale("log"));
 
 /* ---------- spreadsheet views (rows are calendar dates, 24 hours each) ---------- */
 let sheetTab = "days", hView = "one", hDaySel = null, sheetKey = "";
-try { const t = localStorage.getItem(KEY + ":tab"); if (t === "days" || t === "hours" || t === "plan") sheetTab = t; } catch (e) {}
+try { const t = localStorage.getItem(TAB_KEY) || localStorage.getItem(PLANS[cur].key + ":tab"); if (t === "days" || t === "hours" || t === "plan") sheetTab = t; } catch (e) {}
 const TABS = { days: [$("tabDays"), $("pnDays"), $("wrapDays")], hours: [$("tabHours"), $("pnHours"), $("wrapHours")], plan: [$("tabPlan"), $("pnPlan"), $("wrapPlan")] };
 const rowOf = (ms) => Math.floor((ms - M.s) / DAY);
 const rowNow = (st) => Math.max(0, Math.min(M.R - 1, rowOf(st.now)));
@@ -1534,7 +1616,7 @@ function jumpToNow() {
 }
 function showTab(t) {
   sheetTab = t;
-  try { localStorage.setItem(KEY + ":tab", t); } catch (e) {}
+  try { localStorage.setItem(TAB_KEY, t); } catch (e) {}
   for (const k in TABS) {
     const [b, p] = TABS[k], on = k === t;
     b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; p.hidden = !on;
@@ -1583,6 +1665,33 @@ for (const id of ["tblDays", "tblPlan"]) {
   });
 }
 
+/* ---------- plan switch ---------- */
+const PS_BTNS = [...document.querySelectorAll(".ps-btn")];
+function renderSwitch() {
+  for (const b of PS_BTNS) {
+    const id = b.dataset.plan, p = id === cur ? P : PS[id], on = id === cur;
+    const rate = `${pctTx(p.daily)} a day`;
+    b.setAttribute("aria-pressed", String(on));
+    b.querySelector("b").textContent = usdC.format(p.goal);
+    b.querySelector("small").textContent = rate;
+    b.setAttribute("aria-label", `${usd0.format(p.goal)} plan, ${rate}`);
+  }
+  $("paramsPlan").textContent = `${usdC.format(P.goal)} plan`;
+}
+function switchPlan(id) {
+  if (id === cur || !hasPlan(id)) return;
+  PS[cur] = P;
+  cur = id; P = PS[id];
+  try { localStorage.setItem(PLAN_KEY, id); } catch (e) {}
+  fillForm(); readForm(); rebuild();
+  setSync(CS[id].s);
+  renderSwitch();
+  renderSheet(); jumpToNow();
+  const main = document.querySelector(".main");
+  main.classList.remove("swap"); void main.offsetWidth; main.classList.add("swap");
+}
+for (const b of PS_BTNS) b.addEventListener("click", () => switchPlan(b.dataset.plan));
+
 /* ---------- loop ---------- */
 let tzName = "ET", lastKey = "", lastChart = 0;
 function refresh() {
@@ -1604,6 +1713,7 @@ fillForm();
 buildAnalog();
 build(); buildDays(); buildDaySelect();
 renderStatic();
+renderSwitch();
 tick();
 showTab(sheetTab);
 setInterval(tick, 1000);
