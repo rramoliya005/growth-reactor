@@ -11,10 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Oxanium:wght@500;700;800&display=swap">
 <style>
-/* Layout: HUD console in pages. A sticky top bar: brand · PLAN SWITCH ($100K | $1M) · Day/Night, then a row of six page buttons.
+/* Layout: HUD console in pages. A sticky top bar holds the brand, six page buttons and the Day/Night switch.
    Home page = the New York clock: big analog face | digital time, shift countdown, balance, hours to Dec 31 → status chips.
    Other pages: spreadsheet · live dial (24-hour shift clock | ledger + goal) · trajectory chart · day map · parameters.
-   Both plans live in this one page. The switch flips every panel to the other plan; each plan keeps its own settings and saves.
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
   --void:#05070e;
@@ -283,14 +282,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .topnav .brand{gap:10px}
 .topnav .mark{width:32px;height:32px}
 .topnav h1{font-size:17px;white-space:nowrap}
-.navlinks{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;min-width:0}
+.navlinks{display:flex;gap:4px;flex:1;justify-content:center;min-width:0}
 .navlinks button{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid transparent;color:var(--dim);font-family:var(--f-display);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;cursor:pointer;white-space:nowrap}
 .navlinks button:hover{color:var(--ink);border-color:var(--line)}
 .navlinks button[aria-current="page"]{color:var(--ion);border-color:color-mix(in srgb,var(--ion) 45%,var(--line));background:color-mix(in srgb,var(--ion) 12%,transparent);box-shadow:inset 0 -2px 0 var(--ion)}
 .navlinks svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .navlinks svg .k{fill:var(--void)}
 .l-short{display:none}
-.navlinks button{justify-content:center}
+@media (max-width:1179px){
+  .navlinks{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .navlinks button{justify-content:center}
+}
 @media (max-width:720px){
   .navlinks{gap:2px}
   .navlinks button{flex-direction:column;gap:4px;padding:6px 2px;font-size:9.5px;letter-spacing:.08em}
@@ -327,19 +329,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ny31 .note{margin-top:8px}
 .home + .chips + .sub{margin:0}
 .narrow{width:100%;max-width:980px}
-/* plan switch, compact, in the top bar */
-.topnav .plan-switch{display:flex;align-items:center;gap:10px;margin-left:auto;flex:0 1 auto;min-width:0}
-.topnav .mode{margin-left:0}
-.topnav .ps-opts{display:inline-grid}
-.topnav .ps-btn{display:flex;align-items:baseline;gap:8px;min-width:0;padding:6px 14px}
-.topnav .ps-btn b{font-size:15px}
-@media (max-width:720px){
-  .topnav .ps-k,.topnav .ps-btn small{display:none}
-  .topnav .ps-btn{padding:7px 12px}
-}
-@media (max-width:560px){
-  .topnav h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-}
 #sheet{scroll-margin-top:16px}
 .chip.link{color:var(--ink);text-decoration:none;border-color:color-mix(in srgb,var(--ion) 45%,var(--line))}
 .chip.link:hover{background:color-mix(in srgb,var(--ion) 12%,var(--hull))}
@@ -427,23 +416,49 @@ select.st:focus-visible{outline:2px solid var(--ion);outline-offset:1px}
   .grid thead .stc{z-index:4}
   .grid .sc2{box-shadow:none}
 }
-/* ---------- plan switch: flips the whole page between the two plans ---------- */
-.plan-switch{display:grid;gap:6px;min-width:0}
-.ps-k{font-family:var(--f-display);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
-.ps-opts{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
-.ps-btn{display:grid;gap:1px;text-align:left;min-width:124px;padding:9px 16px;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer;transition:background .2s,color .2s}
-.ps-btn + .ps-btn{border-left:1px solid var(--line)}
-.ps-btn b{font-family:var(--f-data);font-weight:700;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
-.ps-btn small{font-family:var(--f-data);font-size:11px;color:var(--faint)}
-.ps-btn:hover{color:var(--ink)}
-.ps-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
-.ps-btn[aria-pressed="true"] small{color:var(--dim)}
-.ph-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.main.swap{animation:swapIn .35s ease-out}
-@keyframes swapIn{from{opacity:.4}to{opacity:1}}
-@media (max-width:600px){.plan-switch{flex:1 1 100%}.ps-opts{display:grid}.ps-btn{min-width:0}}
 footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin:0 auto}
-@media (prefers-reduced-motion:reduce){.orbit,.pulse,.seg-in,.main.swap{animation:none}.seg,.gauge-fill,.ps-btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.orbit,.pulse,.seg-in{animation:none}.seg,.gauge-fill{transition:none}}
+/* ---------- timer: 5 / 10 / 20 min presets, beeps at zero ---------- */
+.timer::before,.timer::after{border-color:var(--left)}
+.timer h2::before{background:var(--left);box-shadow:0 0 8px var(--left)}
+.tm-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 32px;align-items:center}
+@media (min-width:760px){.tm-body{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.tm-read{display:grid;gap:10px;min-width:0}
+.tm-time{font-family:var(--f-data);font-weight:700;font-size:clamp(52px,8vw,88px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:var(--tglow)}
+.tm-bar{height:6px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.tm-bar span{display:block;height:100%;width:0;background:var(--left);box-shadow:0 0 10px var(--left);transition:width .4s linear}
+.tm-sub{color:var(--dim);font-size:13px;font-family:var(--f-data)}
+.tm-ctl{display:grid;gap:12px;min-width:0}
+.tm-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.tm-presets button{background:none;border:0;border-left:1px solid var(--line);color:var(--dim);font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.06em;padding:13px 8px;cursor:pointer}
+.tm-presets button:first-child{border-left:0}
+.tm-presets button:hover{color:var(--ink);background:color-mix(in srgb,var(--left) 6%,transparent)}
+.tm-presets button[aria-pressed="true"]{background:color-mix(in srgb,var(--left) 14%,transparent);color:var(--left);box-shadow:inset 0 -2px 0 var(--left)}
+.tm-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tm-custom{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.tm-custom input{width:5.5em;background:var(--void);border:1px solid var(--line);color:var(--ink);font-family:var(--f-data);font-size:14px;padding:8px 10px;border-radius:0;letter-spacing:0}
+.tm-go{background:var(--left);color:var(--mark-ink);border:1px solid var(--left);font-family:var(--f-display);font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:10px 22px;cursor:pointer}
+.tm-go:hover{filter:brightness(1.08)}
+.tm-sound{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
+.timer .note{margin:2px 0 0}
+.timer[data-state="running"] .tm-time{color:var(--left)}
+.timer[data-state="paused"] .tm-time{color:var(--dim)}
+.timer[data-state="done"]::before,.timer[data-state="done"]::after{border-color:var(--gold)}
+.timer[data-state="done"] .tm-time{color:var(--gold);animation:blink 1s steps(2,end) infinite}
+.timer[data-state="done"] .tm-bar span{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.timer[data-state="done"] .tm-go{background:var(--gold);border-color:var(--gold)}
+.tm-chip{display:inline-flex;align-items:center;gap:6px;margin-left:auto;background:color-mix(in srgb,var(--left) 12%,transparent);border:1px solid color-mix(in srgb,var(--left) 50%,var(--line));color:var(--left);font-family:var(--f-data);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.tm-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;flex:none}
+.tm-chip[data-state="paused"]{color:var(--dim);border-color:var(--line);background:none}
+.tm-chip[data-state="done"]{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 12%,transparent);animation:blink 1s steps(2,end) infinite}
+.tm-chip:not([hidden]) ~ .mode{margin-left:0}
+.plan-switch ~ .tm-chip{margin-left:0}
+@media (max-width:560px){
+  .nav-in{column-gap:8px}
+  .tm-chip svg{display:none}
+  .topnav h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.timer[data-state="done"] .tm-time,.tm-chip[data-state="done"]{animation:none}.tm-bar span{transition:none}}
 </style>
 </head>
 <body>
@@ -458,17 +473,6 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </svg>
       <h1>Growth<span>//</span>Reactor</h1>
     </div>
-    <div class="plan-switch">
-      <span class="ps-k" id="psK">Plan</span>
-      <div class="ps-opts" role="group" aria-labelledby="psK">
-        <button type="button" class="ps-btn" data-plan="k100" aria-pressed="true"><b>$100K</b><small>24.1% a day</small></button>
-        <button type="button" class="ps-btn" data-plan="m1" aria-pressed="false"><b>$1M</b><small>33.36% a day</small></button>
-      </div>
-    </div>
-    <div class="seg-toggle mode" role="group" aria-label="Display mode">
-      <button type="button" id="mDay" aria-pressed="false" aria-label="Day mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3"/></svg><span class="mtx">Day</span></button>
-      <button type="button" id="mNight" aria-pressed="true" aria-label="Night mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 10.2A5.6 5.6 0 0 1 5.8 2.6a5.6 5.6 0 1 0 7.6 7.6z"/></svg><span class="mtx">Night</span></button>
-    </div>
     <div class="navlinks">
       <button type="button" data-go="home" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.5 1.7"/></svg><span class="l-long">Clock</span><span class="l-short">Clock</span></button>
       <button type="button" data-go="spreadsheet"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="2.6" width="12.4" height="10.8"/><path d="M1.8 6.2h12.4M1.8 9.8h12.4M5.8 2.6v10.8"/></svg><span class="l-long">Spreadsheet</span><span class="l-short">Sheet</span></button>
@@ -476,6 +480,11 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       <button type="button" data-go="trajectory"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 13.6h12.4"/><path d="M2.4 11.4 6 7.8l2.6 2.1 5-5.6"/></svg><span class="l-long">Trajectory</span><span class="l-short">Chart</span></button>
       <button type="button" data-go="day-map"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11"/><path d="M1.8 6.6h12.4M5 1.6v2.8M11 1.6v2.8M5 9.5h1M7.5 9.5h1M10 9.5h1M5 12h1M7.5 12h1"/></svg><span class="l-long">Day map</span><span class="l-short">Days</span></button>
       <button type="button" data-go="parameters"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 4.4h12.4M1.8 8h12.4M1.8 11.6h12.4"/><circle class="k" cx="5.4" cy="4.4" r="1.6"/><circle class="k" cx="10.6" cy="8" r="1.6"/><circle class="k" cx="7" cy="11.6" r="1.6"/></svg><span class="l-long">Parameters</span><span class="l-short">Setup</span></button>
+    </div>
+    <button type="button" class="tm-chip" id="tmChip" data-state="idle" hidden aria-label="Timer, open the clock page"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9.2" r="5.6"/><path d="M8 6.4v2.8l1.8 1.2M6.4 1.6h3.2"/></svg><span id="tmChipTx">20:00</span></button>
+    <div class="seg-toggle mode" role="group" aria-label="Display mode">
+      <button type="button" id="mDay" aria-pressed="false" aria-label="Day mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3"/></svg><span class="mtx">Day</span></button>
+      <button type="button" id="mNight" aria-pressed="true" aria-label="Night mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 10.2A5.6 5.6 0 0 1 5.8 2.6a5.6 5.6 0 1 0 7.6 7.6z"/></svg><span class="mtx">Night</span></button>
     </div>
   </div>
 </nav>
@@ -500,13 +509,13 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
           <div class="clock-label"><span class="dot pulse" aria-hidden="true"></span>New York · <span id="tz">EST</span></div>
           <div class="clock-time" id="clock">4:00:00<small>PM</small></div>
           <div class="clock-24" id="clock24">16:00:00 · 24-hour</div>
-          <div class="clock-date" id="clockDate">Monday, November 30, 2026</div>
+          <div class="clock-date" id="clockDate">Saturday, November 28, 2026</div>
           <div class="side-shift" id="sideShift" data-phase="wait">
             <span class="lbl" id="sideK">Next shift starts in</span>
             <b id="sideCount">0:00:00</b>
-            <small id="sideSub">Day 1 · Mon, Nov 30 · 4 PM – 12 AM</small>
+            <small id="sideSub">Day 1 · Sat, Nov 28 · 4 PM – 12 AM</small>
           </div>
-          <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$100.00</b></div>
+          <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$1,150.00</b></div>
         </div>
         <div class="panel ny31">
           <div class="ph">
@@ -523,14 +532,40 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </div>
     </div>
 
+    <div class="panel timer" id="timerCard" data-state="idle">
+      <div class="ph"><h2>Timer</h2><span class="legend" id="tmState">Ready</span></div>
+      <div class="tm-body">
+        <div class="tm-read">
+          <div class="tm-time" id="tmTime" role="timer" aria-live="off">20:00</div>
+          <div class="tm-bar" aria-hidden="true"><span id="tmFill"></span></div>
+          <div class="tm-sub" id="tmSub">20 min timer. Tap a time to start.</div>
+        </div>
+        <div class="tm-ctl">
+          <div class="tm-presets" role="group" aria-label="Start a timer">
+            <button type="button" id="tm5" data-min="5" aria-pressed="false">5 min</button>
+            <button type="button" id="tm10" data-min="10" aria-pressed="false">10 min</button>
+            <button type="button" id="tm20" data-min="20" aria-pressed="true">20 min</button>
+          </div>
+          <div class="tm-row">
+            <label class="tm-custom" for="tmMin">Other<input id="tmMin" type="number" min="1" max="600" step="1" inputmode="numeric" value="20">min</label>
+            <button type="button" class="tm-go" id="tmGo">Start</button>
+            <button type="button" class="ghost" id="tmReset" hidden>Reset</button>
+            <button type="button" class="ghost" id="tmTest">Test beep</button>
+            <button type="button" class="ghost tm-sound" id="tmSound" hidden>Turn on sound</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">Keeps counting and beeps on time while this page is open in any tab, even in the background or minimized. Closing the tab stops it. The Beep Timer extension keeps going with no tab open.</p>
+    </div>
+
     <div class="chips">
-      <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Mon, Nov 30 · 4:00 PM</span></span>
-      <span class="chip"><em>Day</em><b id="chDay">01 / 32</b></span>
+      <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Sat, Nov 28 · 4:00 PM</span></span>
+      <span class="chip"><em>Day</em><b id="chDay">01 / 34</b></span>
       <span class="chip"><em>Shift</em><b id="chShift">4 PM – 12 AM</b></span>
       <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-      <span class="chip"><em>Target</em><b id="chRate">24.1%/day ÷ 8 = 3.013%/hr</b></span>
+      <span class="chip"><em>Target</em><b id="chRate">15.55%/day ÷ 8 = 1.944%/hr</b></span>
     </div>
-    <p class="sub" id="sub">Projection · $100 → $100,000 · 24.1% a day ÷ 8 hrs = 3.013% an hour · start time picked per day (default 4 PM) · from Nov 30 · reinvest 100% / withdraw 0%</p>
+    <p class="sub" id="sub">Projection · $1,150 → $100,000 · 15.55% a day ÷ 8 hrs = 1.944% an hour · start time picked per day (default 4 PM) · from Nov 28 · reinvest 90% / withdraw 10%</p>
   </section>
 
   <section class="panel" id="sheet" data-view="spreadsheet" aria-label="Spreadsheet" hidden>
@@ -546,7 +581,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </div>
     </div>
 
-    <p class="split" id="splitLine"><b>$100.00 × 24.1% = $24.10</b> target for day 1 <span>÷ 8 hours =</span> <b>$3.01 an hour</b></p>
+    <p class="split" id="splitLine"><b>$1,150.00 × 15.55% = $178.83</b> target for day 1 <span>÷ 8 hours =</span> <b>$22.35 an hour</b></p>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
       <div class="tbl-wrap" id="wrapDays"><table class="grid" id="tblDays"></table></div>
@@ -585,7 +620,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <svg id="dial" viewBox="0 0 400 400" role="group" aria-label="24-hour clock, midnight at the top, with the work shift marked"></svg>
         <div class="core">
           <div class="k">Projected balance</div>
-          <div class="big"><span id="liveMain">$100</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
+          <div class="big"><span id="liveMain">$1,150</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
           <div class="earned" id="earned">+$0.00 this shift</div>
           <div class="next" id="nextLine">Shift starts in 5h 00m</div>
         </div>
@@ -595,16 +630,16 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
 
     <div class="stack">
       <div class="panel ledger">
-        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Mon, Nov 30 · 4 PM – 12 AM</span></div>
-        <label class="startpick" for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-11-30"></select><span class="push" id="lgPush" hidden></span></label>
+        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Sat, Nov 28 · 4 PM – 12 AM</span></div>
+        <label class="startpick" for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-11-28"></select><span class="push" id="lgPush" hidden></span></label>
         <dl>
-          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$100.00</dd>
-          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$100.00</dd>
-          <dt id="lgProfitLabel">Target 24.1% <small>whole shift</small></dt><dd id="lgProfit">$24.10</dd>
-          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$3.01</dd>
-          <dt id="lgReLabel">Reinvest 100%</dt><dd id="lgRe">$24.10</dd>
-          <dt id="lgWdLabel">Withdraw 0% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$0.00</dd>
-          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$124.10</dd>
+          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$1,150.00</dd>
+          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$1,150.00</dd>
+          <dt id="lgProfitLabel">Target 15.55% <small>whole shift</small></dt><dd id="lgProfit">$178.83</dd>
+          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$22.35</dd>
+          <dt id="lgReLabel">Reinvest 90%</dt><dd id="lgRe">$160.94</dd>
+          <dt id="lgWdLabel">Withdraw 10% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$17.88</dd>
+          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$1,310.94</dd>
           <dt>Next payout in</dt><dd id="lgNext">13h 00m</dd>
           <dt>Withdrawn so far <small>finished days</small></dt><dd id="lgTotal">$0.00</dd>
         </dl>
@@ -613,11 +648,11 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       <div class="panel goal">
         <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$100,000</span></div>
         <div class="gauge" role="progressbar" aria-label="Progress to goal" aria-valuemin="0" aria-valuemax="100" id="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
-        <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$99,900.00 to go</span></div>
+        <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$999,000.00 to go</span></div>
         <div class="eta">
           <span class="lbl" id="goalEtaK">Reaches the goal at · New York time</span>
-          <span class="eta-v" id="goalEta">Fri, Jan 1 · 12:00 AM</span>
-          <span class="dimtext" id="goalWhich">Day 32 · Hr 8</span>
+          <span class="eta-v" id="goalEta">Thu, Dec 31 · 10:00 PM</span>
+          <span class="dimtext" id="goalWhich">Day 34 · Hr 22</span>
         </div>
         <div class="countdown" id="countdown">
           <div><b id="cdD">36</b><span>days</span></div>
@@ -651,7 +686,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
   </section>
 
     <form class="panel narrow" id="params" data-view="parameters" aria-label="Parameters" hidden novalidate>
-      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$100K plan</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
+      <div class="ph"><h2>Parameters</h2><button type="button" class="ghost" id="reset">Reset</button></div>
       <div class="fields">
         <label for="pBal">Starting balance ($)<input id="pBal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pGoal">Goal ($)<input id="pGoal" type="number" min="1" step="any" inputmode="decimal"></label>
@@ -663,14 +698,13 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">24.1% ÷ 8 hours = 3.013% of the day's opening balance each hour.</p>
+      <p class="fine" id="pDerived">15.55% ÷ 8 hours = 1.944% of the day's opening balance each hour.</p>
       <div class="cust"><span id="custTx">Every day starts at the default time. Pick a different time for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Each day's target is a share of that day's opening balance, split evenly across the shift's hours. The payout happens when the shift ends. In the rest hours the balance holds still. If a day starts before the previous shift has ended, it starts when that shift ends. Times are New York.</p>
-      <p class="fine">These settings belong to the plan picked at the top. Each plan keeps its own, and Reset only resets that plan.</p>
       <p class="sync" id="sync" data-s="local">Saved in this browser.</p>
     </form>
 
-  <footer>Projection only: every figure is calculated from the parameters on this page, not read from any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. Two plans share this page; the Plan switch at the top flips between them.</footer>
+  <footer>Projection only: every figure is calculated from the parameters on this page, not read from any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are.</footer>
   </main>
 </div>
 
@@ -683,65 +717,16 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const HOUR = 36e5, DAY = 864e5;
 // Each day has one work shift. Its start time is picked per day (default 4 PM New York); the daily target
 // is split evenly across the shift's hours, and the rest of the day's hours hold the balance still.
+const DEF = { bal: 1150, goal: 100000, daily: 15.55, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} };
+const KEY = "growth-reactor-ledger:params:v20";
+const OLD19 = "growth-reactor-ledger:params:v19", OLD18 = "growth-reactor-ledger:params:v18", OLD17 = "growth-reactor-ledger:params:v17", OLD16 = "growth-reactor-ledger:params:v16", OLD15 = "growth-reactor-ledger:params:v15", OLD14 = "growth-reactor-ledger:params:v14";
 
 function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-/* ---------- the two plans: same model, each with its own defaults, browser save and account save ---------- */
-const LS = "growth-reactor-ledger:params:";
-const PLAN_KEY = "growth-reactor-ledger:plan", TAB_KEY = "growth-reactor-ledger:tab";
-function readOld(v) {
-  try { const o = JSON.parse(localStorage.getItem(LS + v) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
-}
-function fromV14(old, m) {
-  const os = parseDate(old.start), oe = parseDate(old.end);
-  if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
-  return m;
-}
-// This version: both plans start with $100 on Mon, Nov 30 and run through Thu, Dec 31 (32 shifts), with nothing withdrawn.
-// Each daily % is the lowest (to 0.01%) that reaches the plan's goal by the end of the Dec 31 shift with 0% withdrawn.
-// Saved settings from earlier versions keep their other choices (start time, shift length, per-day starts)
-// and move to the new balance, dates, goal, daily % and 0% withdraw share.
-const NEW = { bal: 100, start: "2026-11-30", end: "2026-12-31", wd: 0 };
-const PLANS = {
-  // the $100,000 plan (saved as v23 in the browser, version 7 in the account)
-  k100: {
-    DEF: { bal: 100, goal: 100000, daily: 24.1, wd: 0, defStart: 16, len: 8, start: "2026-11-30", end: "2026-12-31", starts: {} },
-    key: LS + "v23", doc: "plan", v: 7,
-    load() {
-      const raw = readOld("v23"); if (raw) return raw;
-      const next = { ...NEW, goal: 100000, daily: 24.1 };   // $100 from Nov 30, no withdrawal: 24.1% a day reaches $100,000 by Dec 31
-      const old = readOld("v21") || readOld("v20") || readOld("v19") || readOld("v18") || readOld("v17"); if (old) return { ...old, ...next };
-      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, ...next };
-      if (readOld("v14")) return next;
-      return null;
-    },
-    fromCloud(b) {
-      return b.v === 7 ? b.params : { ...b.params, ...(b.v >= 2 ? {} : { defStart: 16 }), ...NEW, goal: 100000, daily: 24.1 };
-    }
-  },
-  // the $1,000,000 plan (saved as v24 in the browser, version 5 in the account)
-  m1: {
-    DEF: { bal: 100, goal: 1000000, daily: 33.36, wd: 0, defStart: 16, len: 8, start: "2026-11-30", end: "2026-12-31", starts: {} },
-    key: LS + "v24", doc: "plan-1m", legacy: "plan", legacyMax: 3, v: 5,
-    load() {
-      const raw = readOld("v24"); if (raw) return raw;
-      const next = { ...NEW, goal: 1000000, daily: 33.36 };   // $100 from Nov 30, no withdrawal: 33.36% a day reaches $1,000,000 by Dec 31
-      const old = readOld("v22") || readOld("v18") || readOld("v17"); if (old) return { ...old, ...next };
-      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, ...next };
-      if (readOld("v14")) return next;
-      return null;
-    },
-    fromCloud(b) {
-      return b.v === 5 ? b.params : { ...b.params, ...(b.v >= 2 ? {} : { defStart: 16 }), ...NEW, goal: 1000000, daily: 33.36 };
-    }
-  }
-};
-const hasPlan = (id) => Object.prototype.hasOwnProperty.call(PLANS, id);
-
 // keep only well-formed settings (used for browser storage and the account copy alike)
-function clean(src, id) {
-  const o = { ...PLANS[id].DEF, starts: {} };
+function clean(src) {
+  const o = { ...DEF, starts: {} };
   if (!src || typeof src !== "object") return o;
   const num = (v) => (typeof v === "number" ? v : parseFloat(v));
   if (num(src.bal) > 0) o.bal = num(src.bal);
@@ -761,18 +746,36 @@ function clean(src, id) {
   return o;
 }
 
-const PS = {};                                   // each plan's settings
-for (const id in PLANS) {
-  let src = null; try { src = PLANS[id].load(); } catch (e) {}
-  PS[id] = clean(src, id);
-  // give each plan its own saved copy from the first visit, so later edits to one plan never leak into the other
-  try { if (localStorage.getItem(PLANS[id].key) === null) localStorage.setItem(PLANS[id].key, JSON.stringify(PS[id])); } catch (e) {}
-}
-let cur = "k100";
-try { const a = localStorage.getItem(PLAN_KEY); if (hasPlan(a)) cur = a; } catch (e) {}
-let P = PS[cur];                                 // the plan on screen
+let P = clean(null);
+try {
+  const raw = localStorage.getItem(KEY);
+  const v19 = raw ? null : JSON.parse(localStorage.getItem(OLD19) || "null");
+  const v18 = raw || v19 ? null : JSON.parse(localStorage.getItem(OLD18) || "null");
+  const v17 = raw || v19 || v18 ? null : JSON.parse(localStorage.getItem(OLD17) || "null");
+  const v16 = raw || v19 || v18 || v17 ? null : JSON.parse(localStorage.getItem(OLD16) || "null");
+  if (raw) P = clean(JSON.parse(raw));
+  else if (v19 && typeof v19 === "object") P = clean({ ...v19, daily: 15.55 });   // keep settings, 15.55% a day reaches $100,000 by Dec 31
+  else if (v18 && typeof v18 === "object") P = clean({ ...v18, goal: 100000, daily: 15.55 });   // keep settings, goal $100,000
+  else if (v17 && typeof v17 === "object") P = clean({ ...v17, bal: 1150, goal: 100000, daily: 15.55 });   // keep settings, start at $1,150
+  else if (v16 && typeof v16 === "object") P = clean({ ...v16, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 });   // keep settings, move the default to 4 PM
+  else {
+    const v15 = JSON.parse(localStorage.getItem(OLD15) || "null");
+    if (v15 && typeof v15 === "object") P = clean({ ...v15, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 });
+    else {
+      const old = JSON.parse(localStorage.getItem(OLD14) || "null");
+      if (old && typeof old === "object") {
+        const m = { bal: 1150, goal: 100000, wd: old.wd };
+        m.daily = 15.55;
+        const os = parseDate(old.start), oe = parseDate(old.end);
+        if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
+        P = clean(m);
+      }
+    }
+  }
+} catch (e) {}
 
-/* ---------- saving: this browser always, the viewer's account when available (each plan separately) ---------- */
+/* ---------- saving: this browser always, the viewer's account when available ---------- */
+let cloud = null, cloudTimer = 0, cloudBusy = false, cloudAgain = false, editedEarly = false;
 const SYNC_TX = {
   local: "Saved in this browser.",
   ready: "Your changes save to your account, so they follow you to any device where you're signed in.",
@@ -780,71 +783,49 @@ const SYNC_TX = {
   saved: "Saved to your account. Open this page on any device where you're signed in to see the same plan.",
   error: "Couldn't save to your account just now. Your changes are kept in this browser."
 };
-const CS = {};
-for (const id in PLANS) CS[id] = { ref: null, timer: 0, busy: false, again: false, edited: false, s: "local" };
 function setSync(s) { const n = $("sync"); n.dataset.s = s; n.textContent = SYNC_TX[s]; }
-function setPlanSync(id, s) { CS[id].s = s; if (id === cur) setSync(s); }
 function save() {
-  const id = cur, c = CS[id];
-  PS[id] = P;
-  try { localStorage.setItem(PLANS[id].key, JSON.stringify(P)); } catch (e) {}
-  c.edited = true;
-  if (c.ref) { clearTimeout(c.timer); c.timer = setTimeout(() => pushCloud(id), 700); }
-  renderSwitch();
+  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+  editedEarly = true;
+  if (cloud) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 700); }
 }
-async function pushCloud(id) {
-  const c = CS[id];
-  if (!c.ref) return;
-  if (c.busy) { c.again = true; return; }
-  c.busy = true; setPlanSync(id, "saving");
+async function pushCloud() {
+  if (!cloud) return;
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true; setSync("saving");
   try {
-    await c.ref.set({ params: JSON.parse(JSON.stringify(PS[id])), v: PLANS[id].v, savedAt: Date.now() });
-    setPlanSync(id, "saved");
+    await cloud.set({ params: JSON.parse(JSON.stringify(P)), v: 5, savedAt: Date.now() });
+    setSync("saved");
   } catch (e) {
     const code = e && e.code;
-    if (code === "invalid_argument" || code === "revoked" || code === "not_granted") { c.ref = null; setPlanSync(id, "local"); }
-    else setPlanSync(id, "error");
+    if (code === "invalid_argument" || code === "revoked" || code === "not_granted") { cloud = null; setSync("local"); }
+    else setSync("error");
   }
-  c.busy = false;
-  if (c.again) { c.again = false; pushCloud(id); }
-}
-async function initPlanCloud(db, uid, id) {
-  const c = CS[id], pl = PLANS[id];
-  try {
-    const ref = db.doc("data/users/" + uid + "/" + pl.doc);
-    let timer;
-    const snap = await Promise.race([ref.get(), new Promise((_, rej) => { timer = setTimeout(() => rej({ code: "timeout" }), 10000); })]);
-    clearTimeout(timer);
-    c.ref = ref;
-    let body = snap.exists ? snap.data() : null, legacy = false;
-    // both original pages saved to one account record; the $1M plan picks up its own older save from there once
-    if (!(body && body.params) && pl.legacy) {
-      try {
-        const old = await db.doc("data/users/" + uid + "/" + pl.legacy).get();
-        const ob = old.exists ? old.data() : null;
-        if (ob && ob.params && typeof ob.params === "object" && !(ob.v > (pl.legacyMax || pl.v))) { body = ob; legacy = true; }
-      } catch (e) {}
-    }
-    if (c.edited) { pushCloud(id); return; }          // the viewer already changed this plan here: keep it
-    if (body && body.params && typeof body.params === "object") {
-      PS[id] = clean(pl.fromCloud(body), id);
-      try { localStorage.setItem(pl.key, JSON.stringify(PS[id])); } catch (e) {}
-      if (id === cur) { P = PS[id]; fillForm(); readForm(); rebuild(true); }
-      renderSwitch();
-      if (legacy) pushCloud(id); else setPlanSync(id, "saved");   // copy it into this plan's own record
-    } else setPlanSync(id, "ready");
-  } catch (e) { c.ref = null; setPlanSync(id, "local"); }
+  cloudBusy = false;
+  if (cloudAgain) { cloudAgain = false; pushCloud(); }
 }
 async function initCloud() {
   try {
     const C = window.claude;
     if (!C || typeof C.use !== "function") return;
-    for (const id in CS) CS[id].edited = false;
+    editedEarly = false;
     const [db, user] = await Promise.all([C.use("db"), C.use("user")]);
     const uid = user ? await user.id() : null;
     if (!db || !uid) return;
-    await Promise.all(Object.keys(PLANS).map((id) => initPlanCloud(db, uid, id)));
-  } catch (e) { for (const id in CS) { CS[id].ref = null; setPlanSync(id, "local"); } }
+    const ref = db.doc("data/users/" + uid + "/plan");
+    let timer;
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => { timer = setTimeout(() => rej({ code: "timeout" }), 10000); })]);
+    clearTimeout(timer);
+    cloud = ref;
+    const body = snap.exists ? snap.data() : null;
+    if (editedEarly) { pushCloud(); return; }          // the viewer already changed something here: keep it
+    if (body && body.params && typeof body.params === "object") {
+      P = clean(body.v === 5 ? body.params : body.v === 4 ? { ...body.params, daily: 15.55 } : body.v === 3 ? { ...body.params, goal: 100000, daily: 15.55 } : body.v === 2 ? { ...body.params, bal: 1150, goal: 100000, daily: 15.55 } : { ...body.params, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 });
+      try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+      fillForm(); readForm(); rebuild(true);
+      setSync("saved");
+    } else setSync("ready");
+  } catch (e) { cloud = null; setSync("local"); }
 }
 
 /* ---------- day / night ---------- */
@@ -1192,6 +1173,7 @@ function renderClock() {
   if (sec === lastSec || !lastSt) return;
   lastSec = sec;
   renderH31(now);
+  if (TM.state === "running" && Date.now() >= TM.end) tmFinish(); else if (TM.state !== "idle") renderTimer();
   const parts = fClk.formatToParts(now);
   const ap = (parts.find((p) => p.type === "dayPeriod") || { value: "" }).value;
   const hm = parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim();
@@ -1289,6 +1271,171 @@ for (const b of document.querySelectorAll("[data-go]")) {
   });
 }
 window.addEventListener("hashchange", () => showView(viewFromHash()));
+
+/* ---------- timer: 5 / 10 / 20 min presets, beeps at zero ---------- */
+// The beeps are scheduled on the Web Audio clock the moment the timer starts, so they play on time even when
+// this tab is in the background (browsers slow down page timers there, not scheduled audio).
+const TM_KEY = "growth-reactor-ledger:timer";
+const TM = { dur: 20 * 60000, left: 20 * 60000, end: 0, state: "idle", missed: false };   // idle | running | paused | done
+try {
+  const o = JSON.parse(localStorage.getItem(TM_KEY) || "null");
+  if (o && o.dur >= 60000 && o.dur <= 600 * 60000) {
+    TM.dur = o.dur; TM.left = o.left > 0 && o.left <= o.dur ? o.left : o.dur;
+    if (o.state === "running" && o.end > 0) {
+      TM.end = o.end;
+      if (o.end > Date.now()) TM.state = "running";
+      else { TM.state = "done"; TM.missed = true; }    // it ran out while the page was closed
+    } else if (o.state === "paused") TM.state = "paused";
+    else if (o.state === "done") { TM.state = "done"; TM.end = o.end || 0; TM.missed = true; }
+  }
+} catch (e) {}
+const tmSave = () => { try { localStorage.setItem(TM_KEY, JSON.stringify(TM)); } catch (e) {} };
+const TM_BTNS = [$("tm5"), $("tm10"), $("tm20")];
+let actx = null, beepGain = null, beepNodes = [], beepsArmed = false, beepEnds = 0, tmTimer = 0;
+
+function audio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { actx = new AC(); } catch (e) { return null; }
+  }
+  return actx;
+}
+function clearBeeps() {
+  for (const o of beepNodes) { try { o.stop(); } catch (e) {} }
+  beepNodes = [];
+  if (beepGain) { try { beepGain.disconnect(); } catch (e) {} beepGain = null; }
+  beepsArmed = false; beepEnds = 0;
+}
+// one beep-beep-beep starting at audio time t
+function beepGroup(ctx, out, t, list) {
+  for (let k = 0; k < 3; k++) {
+    const s = t + k * 0.28, o = ctx.createOscillator(), e = ctx.createGain();
+    o.type = "square"; o.frequency.value = 1000;
+    e.gain.setValueAtTime(0, s);
+    e.gain.linearRampToValueAtTime(0.18, s + 0.01);
+    e.gain.setValueAtTime(0.18, s + 0.15);
+    e.gain.linearRampToValueAtTime(0, s + 0.17);
+    o.connect(e); e.connect(out);
+    o.start(s); o.stop(s + 0.18);
+    list.push(o);
+  }
+}
+// beep-beep-beep, then a pause, `groups` times, starting `delay` seconds from now (needs a running audio clock)
+function scheduleBeeps(delay, groups) {
+  const ctx = actx;
+  clearBeeps();
+  const g = ctx.createGain(); g.gain.value = 1; g.connect(ctx.destination); beepGain = g;
+  const d = Math.max(0.05, delay), t0 = ctx.currentTime + d;
+  for (let r = 0; r < groups; r++) beepGroup(ctx, g, t0 + r * 2, beepNodes);
+  beepEnds = Date.now() + (d + groups * 2) * 1000;
+}
+// run fn once the audio clock is running (browsers only let sound start after a click or key press)
+function withAudio(fn) {
+  const ctx = audio(); if (!ctx) return;
+  if (ctx.state === "running") { fn(); return; }
+  ctx.resume().then(() => { if (ctx.state === "running") fn(); }).catch(() => {});
+}
+function armBeeps() {
+  withAudio(() => {
+    if (TM.state !== "running") return;
+    scheduleBeeps((TM.end - Date.now()) / 1000, 15);
+    beepsArmed = true;
+    renderTimer();
+  });
+}
+const tmLeft = () => (TM.state === "running" ? Math.max(0, TM.end - Date.now()) : TM.state === "done" ? 0 : TM.left);
+function tmFmt(ms) {
+  const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+const nyTx = (ms) => fT.format(ms + offset);           // a real moment shown as New York time, like the rest of the page
+// checks for the end without relying on the screen refresh (which stops in a background tab)
+function watchEnd() {
+  clearTimeout(tmTimer);
+  if (TM.state !== "running") return;
+  const ms = TM.end - Date.now();
+  if (ms <= 0) { tmFinish(); return; }
+  tmTimer = setTimeout(watchEnd, Math.min(ms + 40, 30000));
+}
+function tmStart(ms) {
+  clearBeeps();
+  if (ms) { TM.dur = ms; TM.left = ms; }
+  else if (TM.state === "idle" || TM.state === "done") TM.left = TM.dur;
+  TM.end = Date.now() + TM.left; TM.state = "running"; TM.missed = false;
+  tmSave(); armBeeps(); watchEnd(); renderTimer();
+}
+function tmPause() {
+  if (TM.state !== "running") return;
+  TM.left = Math.max(1000, TM.end - Date.now()); TM.state = "paused";
+  clearBeeps(); clearTimeout(tmTimer); tmSave(); renderTimer();
+}
+function tmReset() {
+  clearBeeps(); clearTimeout(tmTimer);
+  TM.state = "idle"; TM.left = TM.dur; TM.end = 0; TM.missed = false;
+  tmSave(); renderTimer();
+}
+function tmFinish() {
+  clearTimeout(tmTimer);
+  const armed = beepsArmed;
+  TM.state = "done"; TM.left = 0; tmSave();
+  if (!armed) withAudio(() => scheduleBeeps(0, 15));   // the beeps were not scheduled yet (sound was off): beep now
+  renderTimer();
+}
+function renderTimer() {
+  const st = TM.state, left = tmLeft(), min = TM.dur / 60000;
+  $("timerCard").dataset.state = st;
+  $("tmTime").textContent = tmFmt(left);
+  $("tmFill").style.width = ((1 - left / TM.dur) * 100).toFixed(2) + "%";
+  for (const b of TM_BTNS) b.setAttribute("aria-pressed", String(+b.dataset.min === min));
+  if (document.activeElement !== $("tmMin")) $("tmMin").value = String(Math.round(min * 100) / 100);
+  $("tmGo").textContent = st === "running" ? "Pause" : st === "paused" ? "Resume" : st === "done" ? (Date.now() < beepEnds ? "Stop beep" : "New timer") : "Start";
+  $("tmReset").hidden = st === "idle";
+  $("tmState").textContent = st === "running" ? "Running" : st === "paused" ? "Paused" : st === "done" ? "Time's up" : "Ready";
+  $("tmSub").textContent =
+    st === "running" ? `Beeps at ${nyTx(TM.end)} New York time` :
+    st === "paused" ? `Paused with ${tmFmt(left)} left` :
+    st === "done" ? (TM.missed ? `Ran out at ${TM.end ? nyTx(TM.end) : "—"} while this page was closed` : `Done at ${nyTx(TM.end)} New York time`) :
+    `${Math.round(min * 100) / 100} min timer. Tap a time to start.`;
+  $("tmSound").hidden = !(st === "running" && !beepsArmed);
+  const chip = $("tmChip");
+  chip.hidden = st === "idle";
+  chip.dataset.state = st;
+  $("tmChipTx").textContent = st === "done" ? "Time's up" : tmFmt(left);
+}
+for (const b of TM_BTNS) b.addEventListener("click", () => tmStart(+b.dataset.min * 60000));
+$("tmGo").addEventListener("click", () => {
+  if (TM.state === "running") tmPause();
+  else if (TM.state === "done") tmReset();
+  else {
+    const m = parseFloat($("tmMin").value);
+    if (TM.state === "idle" && m >= 1 && m <= 600 && Math.round(m * 60000) !== TM.dur) tmStart(Math.round(m * 60000));
+    else tmStart();
+  }
+});
+$("tmMin").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const m = parseFloat($("tmMin").value); if (m >= 1 && m <= 600) tmStart(Math.round(m * 60000)); } });
+$("tmMin").addEventListener("change", () => {
+  const m = parseFloat($("tmMin").value);
+  if (!(m >= 1 && m <= 600)) { $("tmMin").value = String(TM.dur / 60000); return; }
+  if (TM.state === "idle" || TM.state === "done") { TM.dur = Math.round(m * 60000); TM.left = TM.dur; TM.state = "idle"; clearBeeps(); tmSave(); renderTimer(); }
+});
+$("tmReset").addEventListener("click", tmReset);
+$("tmTest").addEventListener("click", () => withAudio(() => {
+  const g = actx.createGain(); g.connect(actx.destination);
+  beepGroup(actx, g, actx.currentTime + 0.05, []);     // one beep-beep-beep now; the timer's own beeps stay as they are
+  if (TM.state === "running" && !beepsArmed) armBeeps();
+}));
+$("tmSound").addEventListener("click", armBeeps);
+$("tmChip").addEventListener("click", () => {
+  showView("home");
+  try { if (location.hash.slice(1) !== "home") location.hash = "home"; } catch (e) {}
+  if (TM.state === "done" && Date.now() < beepEnds) tmReset();
+});
+// after a reload the browser needs one click or key press before it allows sound again
+const unlockSound = () => { if (TM.state === "running" && !beepsArmed) armBeeps(); };
+document.addEventListener("pointerdown", unlockSound, true);
+document.addEventListener("keydown", unlockSound, true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { watchEnd(); renderTimer(); } });
 
 /* ---------- header, ledger, goal ---------- */
 function dur(ms) {
@@ -1569,7 +1716,7 @@ $("params").addEventListener("input", (e) => {
   const v = readForm(); if (v) { P = { ...v, starts: P.starts }; save(); rebuild(); }
 });
 $("params").addEventListener("submit", (e) => e.preventDefault());
-$("reset").addEventListener("click", () => { P = clean(null, cur); fillForm(); readForm(); save(); rebuild(); });
+$("reset").addEventListener("click", () => { P = clean(null); fillForm(); readForm(); save(); rebuild(); });
 $("clearStarts").addEventListener("click", () => { P.starts = {}; save(); rebuild(true); });
 function setScale(s) {
   scale = s;
@@ -1582,7 +1729,7 @@ $("scLog").addEventListener("click", () => setScale("log"));
 
 /* ---------- spreadsheet views (rows are calendar dates, 24 hours each) ---------- */
 let sheetTab = "days", hView = "one", hDaySel = null, sheetKey = "";
-try { const t = localStorage.getItem(TAB_KEY) || localStorage.getItem(PLANS[cur].key + ":tab"); if (t === "days" || t === "hours" || t === "plan") sheetTab = t; } catch (e) {}
+try { const t = localStorage.getItem(KEY + ":tab"); if (t === "days" || t === "hours" || t === "plan") sheetTab = t; } catch (e) {}
 const TABS = { days: [$("tabDays"), $("pnDays"), $("wrapDays")], hours: [$("tabHours"), $("pnHours"), $("wrapHours")], plan: [$("tabPlan"), $("pnPlan"), $("wrapPlan")] };
 const rowOf = (ms) => Math.floor((ms - M.s) / DAY);
 const rowNow = (st) => Math.max(0, Math.min(M.R - 1, rowOf(st.now)));
@@ -1754,7 +1901,7 @@ function jumpToNow() {
 }
 function showTab(t) {
   sheetTab = t;
-  try { localStorage.setItem(TAB_KEY, t); } catch (e) {}
+  try { localStorage.setItem(KEY + ":tab", t); } catch (e) {}
   for (const k in TABS) {
     const [b, p] = TABS[k], on = k === t;
     b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; p.hidden = !on;
@@ -1803,33 +1950,6 @@ for (const id of ["tblDays", "tblPlan"]) {
   });
 }
 
-/* ---------- plan switch ---------- */
-const PS_BTNS = [...document.querySelectorAll(".ps-btn")];
-function renderSwitch() {
-  for (const b of PS_BTNS) {
-    const id = b.dataset.plan, p = id === cur ? P : PS[id], on = id === cur;
-    const rate = `${pctTx(p.daily)} a day`;
-    b.setAttribute("aria-pressed", String(on));
-    b.querySelector("b").textContent = usdC.format(p.goal);
-    b.querySelector("small").textContent = rate;
-    b.setAttribute("aria-label", `${usd0.format(p.goal)} plan, ${rate}`);
-  }
-  $("paramsPlan").textContent = `${usdC.format(P.goal)} plan`;
-}
-function switchPlan(id) {
-  if (id === cur || !hasPlan(id)) return;
-  PS[cur] = P;
-  cur = id; P = PS[id];
-  try { localStorage.setItem(PLAN_KEY, id); } catch (e) {}
-  fillForm(); readForm(); rebuild();
-  setSync(CS[id].s);
-  renderSwitch();
-  renderSheet(); jumpToNow();
-  const main = document.querySelector(".main");
-  main.classList.remove("swap"); void main.offsetWidth; main.classList.add("swap");
-}
-for (const b of PS_BTNS) b.addEventListener("click", () => switchPlan(b.dataset.plan));
-
 /* ---------- loop ---------- */
 let tzName = "ET", lastKey = "", lastChart = 0;
 function refresh() {
@@ -1851,11 +1971,12 @@ fillForm();
 buildAnalog();
 build(); buildDays(); buildDaySelect();
 renderStatic();
-renderSwitch();
 tick();
 showTab(sheetTab);
 setC31(c31);
 showView(viewFromHash(), false);
+watchEnd();
+renderTimer();
 setInterval(tick, 1000);
 requestAnimationFrame(frame);
 let rz = 0;
