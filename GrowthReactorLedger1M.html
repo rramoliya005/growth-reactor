@@ -413,13 +413,13 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </svg>
       <div class="clock-time" id="clock">4:00:00<small>PM</small></div>
       <div class="clock-24" id="clock24">16:00:00 · 24-hour</div>
-      <div class="clock-date" id="clockDate">Saturday, November 28, 2026</div>
+      <div class="clock-date" id="clockDate">Monday, November 30, 2026</div>
       <div class="side-shift" id="sideShift" data-phase="wait">
         <span class="lbl" id="sideK">Next shift starts in</span>
         <b id="sideCount">0:00:00</b>
-        <small id="sideSub">Day 1 · Sat, Nov 28 · 4 PM – 12 AM</small>
+        <small id="sideSub">Day 1 · Mon, Nov 30 · 4 PM – 12 AM</small>
       </div>
-      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$1,150.00</b></div>
+      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$100.00</b></div>
     </div>
   </aside>
   <main class="main">
@@ -433,24 +433,24 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $1,150 → $100,000 · 15.55% a day ÷ 8 hrs = 1.944% an hour · start time picked per day (default 4 PM) · from Nov 28 · reinvest 90% / withdraw 10%</p>
+        <p class="sub" id="sub">Projection · $100 → $100,000 · 24.1% a day ÷ 8 hrs = 3.013% an hour · start time picked per day (default 4 PM) · from Nov 30 · reinvest 100% / withdraw 0%</p>
       </div>
     </div>
     <div class="plan-switch">
       <span class="ps-k" id="psK">Plan</span>
       <div class="ps-opts" role="group" aria-labelledby="psK">
-        <button type="button" class="ps-btn" data-plan="k100" aria-pressed="true"><b>$100K</b><small>15.55% a day</small></button>
-        <button type="button" class="ps-btn" data-plan="m1" aria-pressed="false"><b>$1M</b><small>25.47% a day</small></button>
+        <button type="button" class="ps-btn" data-plan="k100" aria-pressed="true"><b>$100K</b><small>24.1% a day</small></button>
+        <button type="button" class="ps-btn" data-plan="m1" aria-pressed="false"><b>$1M</b><small>33.36% a day</small></button>
       </div>
     </div>
   </header>
 
   <div class="chips">
-    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Sat, Nov 28 · 4:00 PM</span></span>
-    <span class="chip"><em>Day</em><b id="chDay">01 / 34</b></span>
+    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Mon, Nov 30 · 4:00 PM</span></span>
+    <span class="chip"><em>Day</em><b id="chDay">01 / 32</b></span>
     <span class="chip"><em>Shift</em><b id="chShift">4 PM – 12 AM</b></span>
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-    <span class="chip"><em>Target</em><b id="chRate">15.55%/day ÷ 8 = 1.944%/hr</b></span>
+    <span class="chip"><em>Target</em><b id="chRate">24.1%/day ÷ 8 = 3.013%/hr</b></span>
     <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <div class="seg-toggle mode" role="group" aria-label="Display mode">
       <button type="button" id="mDay" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3"/></svg>Day</button>
@@ -471,7 +471,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </div>
     </div>
 
-    <p class="split" id="splitLine"><b>$1,150.00 × 15.55% = $178.83</b> target for day 1 <span>÷ 8 hours =</span> <b>$22.35 an hour</b></p>
+    <p class="split" id="splitLine"><b>$100.00 × 24.1% = $24.10</b> target for day 1 <span>÷ 8 hours =</span> <b>$3.01 an hour</b></p>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
       <div class="tbl-wrap" id="wrapDays"><table class="grid" id="tblDays"></table></div>
@@ -510,7 +510,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <svg id="dial" viewBox="0 0 400 400" role="group" aria-label="24-hour clock, midnight at the top, with the work shift marked"></svg>
         <div class="core">
           <div class="k">Projected balance</div>
-          <div class="big"><span id="liveMain">$1,150</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
+          <div class="big"><span id="liveMain">$100</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
           <div class="earned" id="earned">+$0.00 this shift</div>
           <div class="next" id="nextLine">Shift starts in 5h 00m</div>
         </div>
@@ -520,16 +520,16 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
 
     <div class="stack">
       <div class="panel ledger">
-        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Sat, Nov 28 · 4 PM – 12 AM</span></div>
-        <label class="startpick" for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-11-28"></select><span class="push" id="lgPush" hidden></span></label>
+        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Mon, Nov 30 · 4 PM – 12 AM</span></div>
+        <label class="startpick" for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-11-30"></select><span class="push" id="lgPush" hidden></span></label>
         <dl>
-          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$1,150.00</dd>
-          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$1,150.00</dd>
-          <dt id="lgProfitLabel">Target 15.55% <small>whole shift</small></dt><dd id="lgProfit">$178.83</dd>
-          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$22.35</dd>
-          <dt id="lgReLabel">Reinvest 90%</dt><dd id="lgRe">$160.94</dd>
-          <dt id="lgWdLabel">Withdraw 10% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$17.88</dd>
-          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$1,310.94</dd>
+          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$100.00</dd>
+          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$100.00</dd>
+          <dt id="lgProfitLabel">Target 24.1% <small>whole shift</small></dt><dd id="lgProfit">$24.10</dd>
+          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$3.01</dd>
+          <dt id="lgReLabel">Reinvest 100%</dt><dd id="lgRe">$24.10</dd>
+          <dt id="lgWdLabel">Withdraw 0% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$0.00</dd>
+          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$124.10</dd>
           <dt>Next payout in</dt><dd id="lgNext">13h 00m</dd>
           <dt>Withdrawn so far <small>finished days</small></dt><dd id="lgTotal">$0.00</dd>
         </dl>
@@ -538,11 +538,11 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       <div class="panel goal">
         <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$100,000</span></div>
         <div class="gauge" role="progressbar" aria-label="Progress to goal" aria-valuemin="0" aria-valuemax="100" id="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
-        <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$999,000.00 to go</span></div>
+        <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$99,900.00 to go</span></div>
         <div class="eta">
           <span class="lbl" id="goalEtaK">Reaches the goal at · New York time</span>
-          <span class="eta-v" id="goalEta">Thu, Dec 31 · 10:00 PM</span>
-          <span class="dimtext" id="goalWhich">Day 34 · Hr 22</span>
+          <span class="eta-v" id="goalEta">Fri, Jan 1 · 12:00 AM</span>
+          <span class="dimtext" id="goalWhich">Day 32 · Hr 8</span>
         </div>
         <div class="countdown" id="countdown">
           <div><b id="cdD">36</b><span>days</span></div>
@@ -589,7 +589,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">15.55% ÷ 8 hours = 1.944% of the day's opening balance each hour.</p>
+      <p class="fine" id="pDerived">24.1% ÷ 8 hours = 3.013% of the day's opening balance each hour.</p>
       <div class="cust"><span id="custTx">Every day starts at the default time. Pick a different time for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Each day's target is a share of that day's opening balance, split evenly across the shift's hours. The payout happens when the shift ends. In the rest hours the balance holds still. If a day starts before the previous shift has ended, it starts when that shift ends. Times are New York.</p>
       <p class="fine">These settings belong to the plan picked at the top. Each plan keeps its own, and Reset only resets that plan.</p>
@@ -625,43 +625,42 @@ function fromV14(old, m) {
   if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
   return m;
 }
+// This version: both plans start with $100 on Mon, Nov 30 and run through Thu, Dec 31 (32 shifts), with nothing withdrawn.
+// Each daily % is the lowest (to 0.01%) that reaches the plan's goal by the end of the Dec 31 shift with 0% withdrawn.
+// Saved settings from earlier versions keep their other choices (start time, shift length, per-day starts)
+// and move to the new balance, dates, goal, daily % and 0% withdraw share.
+const NEW = { bal: 100, start: "2026-11-30", end: "2026-12-31", wd: 0 };
 const PLANS = {
-  // the $100,000 page (saved as v20 in the browser, version 5 in the account)
+  // the $100,000 plan (saved as v23 in the browser, version 7 in the account)
   k100: {
-    DEF: { bal: 1150, goal: 100000, daily: 15.55, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} },
-    key: LS + "v20", doc: "plan", v: 5,
+    DEF: { bal: 100, goal: 100000, daily: 24.1, wd: 0, defStart: 16, len: 8, start: "2026-11-30", end: "2026-12-31", starts: {} },
+    key: LS + "v23", doc: "plan", v: 7,
     load() {
-      const raw = readOld("v20"); if (raw) return raw;
-      const v19 = readOld("v19"); if (v19) return { ...v19, daily: 15.55 };   // keep settings, 15.55% a day reaches $100,000 by Dec 31
-      const v18 = readOld("v18"); if (v18) return { ...v18, goal: 100000, daily: 15.55 };   // keep settings, goal $100,000 (until this plan has its own save)
-      const v17 = readOld("v17"); if (v17) return { ...v17, bal: 1150, goal: 100000, daily: 15.55 };
-      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 };
-      const old = readOld("v14"); if (old) return fromV14(old, { bal: 1150, goal: 100000, wd: old.wd, daily: 15.55 });
+      const raw = readOld("v23"); if (raw) return raw;
+      const next = { ...NEW, goal: 100000, daily: 24.1 };   // $100 from Nov 30, no withdrawal: 24.1% a day reaches $100,000 by Dec 31
+      const old = readOld("v21") || readOld("v20") || readOld("v19") || readOld("v18") || readOld("v17"); if (old) return { ...old, ...next };
+      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, ...next };
+      if (readOld("v14")) return next;
       return null;
     },
     fromCloud(b) {
-      return b.v === 5 ? b.params : b.v === 4 ? { ...b.params, daily: 15.55 } : b.v === 3 ? { ...b.params, goal: 100000, daily: 15.55 } :
-        b.v === 2 ? { ...b.params, bal: 1150, goal: 100000, daily: 15.55 } : { ...b.params, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 };
+      return b.v === 7 ? b.params : { ...b.params, ...(b.v >= 2 ? {} : { defStart: 16 }), ...NEW, goal: 100000, daily: 24.1 };
     }
   },
-  // the $1,000,000 page (saved as v18 in the browser, version 3 in the account)
+  // the $1,000,000 plan (saved as v24 in the browser, version 5 in the account)
   m1: {
-    DEF: { bal: 1150, goal: 1000000, daily: 25.47, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} },
-    key: LS + "v18", doc: "plan-1m", legacy: "plan", v: 3,
+    DEF: { bal: 100, goal: 1000000, daily: 33.36, wd: 0, defStart: 16, len: 8, start: "2026-11-30", end: "2026-12-31", starts: {} },
+    key: LS + "v24", doc: "plan-1m", legacy: "plan", legacyMax: 3, v: 5,
     load() {
-      const raw = readOld("v18"); if (raw) return raw;
-      const v17 = readOld("v17"); if (v17) return { ...v17, bal: 1150 };   // keep settings, start at $1,150
-      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, bal: 1150 };   // keep settings, move the default to 4 PM
-      const old = readOld("v14");
-      if (old) {
-        const m = { bal: 1150, goal: old.goal, wd: old.wd };
-        if (old.rate > 0) m.daily = Math.round((Math.pow(1 + old.rate / 100, 24) - 1) * 10000) / 100;
-        return fromV14(old, m);
-      }
+      const raw = readOld("v24"); if (raw) return raw;
+      const next = { ...NEW, goal: 1000000, daily: 33.36 };   // $100 from Nov 30, no withdrawal: 33.36% a day reaches $1,000,000 by Dec 31
+      const old = readOld("v22") || readOld("v18") || readOld("v17"); if (old) return { ...old, ...next };
+      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, ...next };
+      if (readOld("v14")) return next;
       return null;
     },
     fromCloud(b) {
-      return b.v === 3 ? b.params : b.v === 2 ? { ...b.params, bal: 1150 } : { ...b.params, defStart: 16, bal: 1150 };
+      return b.v === 5 ? b.params : { ...b.params, ...(b.v >= 2 ? {} : { defStart: 16 }), ...NEW, goal: 1000000, daily: 33.36 };
     }
   }
 };
@@ -750,7 +749,7 @@ async function initPlanCloud(db, uid, id) {
       try {
         const old = await db.doc("data/users/" + uid + "/" + pl.legacy).get();
         const ob = old.exists ? old.data() : null;
-        if (ob && ob.params && typeof ob.params === "object" && !(ob.v > pl.v)) { body = ob; legacy = true; }
+        if (ob && ob.params && typeof ob.params === "object" && !(ob.v > (pl.legacyMax || pl.v))) { body = ob; legacy = true; }
       } catch (e) {}
     }
     if (c.edited) { pushCloud(id); return; }          // the viewer already changed this plan here: keep it
