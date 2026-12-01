@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Growth Reactor Ledger</title>
+<title>Growth Reactor + Trade Manager</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>try{var gm=localStorage.getItem("growth-reactor-ledger:mode");if(gm==="day"||gm==="night")document.documentElement.setAttribute("data-mode",gm)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Oxanium:wght@500;700;800&display=swap">
 <style>
 /* Layout: HUD console with a side rail. Side: analog + digital New York clock with seconds and a shift countdown (sticky on wide screens, a card above the page on narrow ones).
-   Main: header → status chips + Day/Night switch → spreadsheet → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
+   Main: header with the PLAN SWITCH ($100K plan | $1M plan) → status chips + Day/Night switch → spreadsheet → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
+   Both plans live in this one page. The switch flips every panel to the other plan; each plan keeps its own settings and saves.
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
   --void:#05070e;
@@ -376,8 +377,104 @@ select.st:focus-visible{outline:2px solid var(--ion);outline-offset:1px}
   .grid thead .stc{z-index:4}
   .grid .sc2{box-shadow:none}
 }
+/* ---------- plan switch: flips the whole page between the two plans ---------- */
+.plan-switch{display:grid;gap:6px;min-width:0}
+.ps-k{font-family:var(--f-display);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.ps-opts{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
+.ps-btn{display:grid;gap:1px;text-align:left;min-width:124px;padding:9px 16px;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer;transition:background .2s,color .2s}
+.ps-btn + .ps-btn{border-left:1px solid var(--line)}
+.ps-btn b{font-family:var(--f-data);font-weight:700;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
+.ps-btn small{font-family:var(--f-data);font-size:11px;color:var(--faint)}
+.ps-btn:hover{color:var(--ink)}
+.ps-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+.ps-btn[aria-pressed="true"] small{color:var(--dim)}
+.ph-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.main.swap{animation:swapIn .35s ease-out}
+@keyframes swapIn{from{opacity:.4}to{opacity:1}}
+@media (max-width:600px){.plan-switch{flex:1 1 100%}.ps-opts{display:grid}.ps-btn{min-width:0}}
 footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin:0 auto}
-@media (prefers-reduced-motion:reduce){.orbit,.pulse,.seg-in{animation:none}.seg,.gauge-fill{transition:none}}
+/* ---------- view switch: Growth Reactor | Trade Manager ---------- */
+.views{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.vtabs{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
+.vtabs button{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--dim);font-family:var(--f-display);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:10px 16px;cursor:pointer}
+.vtabs button:hover{color:var(--ink)}
+.vtabs button[aria-selected="true"]{background:color-mix(in srgb,var(--ion) 16%,transparent);color:var(--ion);box-shadow:inset 0 -2px 0 var(--ion)}
+.vtabs svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (max-width:480px){.vtabs button{font-size:11px;padding:9px 12px;letter-spacing:.12em}}
+.view{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0}
+button.chip{font-family:var(--f-body);font-size:12px;cursor:pointer}
+/* ---------- trade manager ---------- */
+.tm-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:920px){.tm-hero{grid-template-columns:minmax(0,1fr)}}
+.stake{display:grid;gap:4px;padding:2px 0 16px}
+.stake-v{font-family:var(--f-data);font-weight:700;font-size:clamp(36px,6vw,56px);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-shadow:var(--tglow);overflow-wrap:anywhere}
+.stake-v[data-s="lost"]{color:var(--done);text-shadow:none}
+.stake-v[data-s="allin"]{color:var(--gold)}
+.stake-sub{color:var(--dim);font-size:13px;text-wrap:balance}
+.wl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wl button{display:grid;gap:3px;justify-items:start;text-align:left;padding:12px 14px;border:1px solid;cursor:pointer;min-width:0}
+.wl button b{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.16em;text-transform:uppercase;line-height:1.1}
+.wl button small{font-family:var(--f-data);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.btn-w{color:var(--left);border-color:color-mix(in srgb,var(--left) 55%,var(--line));background:color-mix(in srgb,var(--left) 10%,var(--void))}
+.btn-l{color:var(--done);border-color:color-mix(in srgb,var(--done) 55%,var(--line));background:color-mix(in srgb,var(--done) 10%,var(--void))}
+.btn-w:hover:not(:disabled){background:color-mix(in srgb,var(--left) 20%,var(--void))}
+.btn-l:hover:not(:disabled){background:color-mix(in srgb,var(--done) 20%,var(--void))}
+.wl button:disabled{opacity:.32;cursor:default}
+.tm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ghost.hot{color:var(--ion);border-color:var(--ion)}
+.ghost.warn{color:var(--done);border-color:var(--done)}
+.tm-kvs{margin-top:14px}
+.kv b.bad{color:var(--done)}
+.kv b.good{color:var(--left)}
+.alerts{display:grid;gap:6px;margin-top:12px}
+.alerts:empty{display:none}
+.alert{padding:8px 10px;border:1px solid color-mix(in srgb,var(--done) 50%,var(--line));background:color-mix(in srgb,var(--done) 9%,var(--void));font-size:13px;color:var(--ink)}
+.alert b{color:var(--done);font-family:var(--f-display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-right:8px}
+.alert.gold{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--void))}
+.alert.gold b{color:var(--gold)}
+/* session map: every score a session can reach, with the trade amount for it */
+.smap{overflow:auto;max-height:440px;border:1px solid var(--line);background:var(--void);overscroll-behavior:contain}
+table.map{border-collapse:separate;border-spacing:4px;font-family:var(--f-data);font-size:12px;font-variant-numeric:tabular-nums;min-width:100%}
+.map th{font-family:var(--f-display);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600;padding:4px 6px;text-align:center;white-space:nowrap}
+.map thead th{position:sticky;top:0;background:var(--void);z-index:1}
+.map th.rh{text-align:right}
+.map td{padding:7px 8px;text-align:center;border:1px solid var(--line);background:var(--hull);color:var(--ink);white-space:nowrap}
+.map td small{display:block;color:var(--faint);font-size:10px;margin-top:1px}
+.map td.vis{background:color-mix(in srgb,var(--ion) 9%,var(--void));color:var(--dim)}
+.map td.allin{border-color:color-mix(in srgb,var(--gold) 65%,var(--line))}
+.map td.allin small{color:var(--gold)}
+.map td.now{background:color-mix(in srgb,var(--ion) 26%,var(--void));color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--ion)}
+.sw-now{background:color-mix(in srgb,var(--ion) 26%,var(--void));outline:2px solid var(--ion);outline-offset:-2px}
+.sw-vis{background:color-mix(in srgb,var(--ion) 9%,var(--void));outline:1px solid var(--line);outline-offset:-1px}
+.sw-allin{outline:1px solid var(--gold);outline-offset:-1px}
+/* trade log */
+.grid td.c-win{color:var(--left)}
+.grid td.c-loss{color:var(--done)}
+.grid td.low{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.grid td.below{background:color-mix(in srgb,var(--done) 24%,var(--void));color:var(--ink)}
+select.wlsel{background:var(--void);border:1px solid var(--line);font-family:var(--f-data);font-size:12px;font-weight:700;padding:3px 6px;border-radius:0;cursor:pointer;color:var(--ink)}
+select.wlsel.w{color:var(--left);border-color:color-mix(in srgb,var(--left) 55%,var(--line))}
+select.wlsel.l{color:var(--done);border-color:color-mix(in srgb,var(--done) 55%,var(--line))}
+select.wlsel:focus-visible{outline:2px solid var(--ion);outline-offset:1px}
+.mini{display:inline-flex;gap:4px}
+.mini button{font-family:var(--f-data);font-weight:700;font-size:12px;padding:3px 9px;border:1px solid;cursor:pointer}
+.grid tr.empty td{text-align:left;color:var(--dim);padding:16px 12px;white-space:normal}
+/* daily goals + calculators */
+.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--dim);cursor:pointer;margin-top:12px}
+.check input{accent-color:var(--ion);width:16px;height:16px;margin:2px 0 0;flex:none}
+.check b{color:var(--ink);font-family:var(--f-data);font-weight:500;font-variant-numeric:tabular-nums}
+.fields.one{grid-template-columns:minmax(0,1fr)}
+.fields.calc4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.fields input:disabled{opacity:.6}
+.calc-out{margin-top:14px}
+.tbl-wrap.calc-out{max-height:none}
+.sub-ledger{margin-top:12px}
+.tm-gauge{margin-top:14px}
+.tm-gauge .gauge-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--left) 30%,transparent),var(--left));box-shadow:0 0 14px var(--left)}
+.grid tr.over td{background:color-mix(in srgb,var(--done) 14%,var(--void))}
+.ledger dd.good{color:var(--left)}
+.ledger dd.bad{color:var(--done)}
+@media (prefers-reduced-motion:reduce){.orbit,.pulse,.seg-in,.main.swap{animation:none}.seg,.gauge-fill,.ps-btn{transition:none}}
 </style>
 </head>
 <body>
@@ -397,13 +494,13 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </svg>
       <div class="clock-time" id="clock">4:00:00<small>PM</small></div>
       <div class="clock-24" id="clock24">16:00:00 · 24-hour</div>
-      <div class="clock-date" id="clockDate">Saturday, November 28, 2026</div>
+      <div class="clock-date" id="clockDate">Monday, November 30, 2026</div>
       <div class="side-shift" id="sideShift" data-phase="wait">
         <span class="lbl" id="sideK">Next shift starts in</span>
         <b id="sideCount">0:00:00</b>
-        <small id="sideSub">Day 1 · Sat, Nov 28 · 4 PM – 12 AM</small>
+        <small id="sideSub">Day 1 · Mon, Nov 30 · 4 PM – 12 AM</small>
       </div>
-      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$1,150.00</b></div>
+      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$100.00</b></div>
     </div>
   </aside>
   <main class="main">
@@ -417,22 +514,38 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $1,150 → $100,000 · 15.55% a day ÷ 8 hrs = 1.944% an hour · start time picked per day (default 4 PM) · from Nov 28 · reinvest 90% / withdraw 10%</p>
+        <p class="sub" id="sub">Projection · $100 → $100,000 · 24.1% a day ÷ 8 hrs = 3.013% an hour · start time picked per day (default 4 PM) · from Nov 30 · reinvest 100% / withdraw 0%</p>
+      </div>
+    </div>
+    <div class="plan-switch">
+      <span class="ps-k" id="psK">Plan</span>
+      <div class="ps-opts" role="group" aria-labelledby="psK">
+        <button type="button" class="ps-btn" data-plan="k100" aria-pressed="true"><b>$100K</b><small>24.1% a day</small></button>
+        <button type="button" class="ps-btn" data-plan="m1" aria-pressed="false"><b>$1M</b><small>33.36% a day</small></button>
       </div>
     </div>
   </header>
 
-  <div class="chips">
-    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Sat, Nov 28 · 4:00 PM</span></span>
-    <span class="chip"><em>Day</em><b id="chDay">01 / 34</b></span>
-    <span class="chip"><em>Shift</em><b id="chShift">4 PM – 12 AM</b></span>
-    <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-    <span class="chip"><em>Target</em><b id="chRate">15.55%/day ÷ 8 = 1.944%/hr</b></span>
-    <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
+  <nav class="views" aria-label="Sections">
+    <div class="vtabs" role="tablist" aria-label="Sections" id="vtabs">
+      <button type="button" role="tab" id="vtReactor" aria-controls="viewReactor" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.2V8l2.6 1.6"/></svg>Growth Reactor</button>
+      <button type="button" role="tab" id="vtTrade" aria-controls="viewTrade" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 12.5l3.6-4 2.8 2.4 5.8-6.6"/><path d="M10.2 4.3h3.8v3.8"/></svg>Trade Manager</button>
+    </div>
     <div class="seg-toggle mode" role="group" aria-label="Display mode">
       <button type="button" id="mDay" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3"/></svg>Day</button>
       <button type="button" id="mNight" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 10.2A5.6 5.6 0 0 1 5.8 2.6a5.6 5.6 0 1 0 7.6 7.6z"/></svg>Night</button>
     </div>
+  </nav>
+
+  <div class="view" id="viewReactor" role="tabpanel" aria-labelledby="vtReactor">
+  <div class="chips">
+    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Mon, Nov 30 · 4:00 PM</span></span>
+    <span class="chip"><em>Day</em><b id="chDay">01 / 32</b></span>
+    <span class="chip"><em>Shift</em><b id="chShift">4 PM – 12 AM</b></span>
+    <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
+    <span class="chip"><em>Target</em><b id="chRate">24.1%/day ÷ 8 = 3.013%/hr</b></span>
+    <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
+    <button type="button" class="chip link" id="chTm" title="Open the Trade Manager"><em>Trade manager</em><b id="chTmTx">—</b></button>
   </div>
 
   <section class="panel" id="sheet">
@@ -448,7 +561,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       </div>
     </div>
 
-    <p class="split" id="splitLine"><b>$1,150.00 × 15.55% = $178.83</b> target for day 1 <span>÷ 8 hours =</span> <b>$22.35 an hour</b></p>
+    <p class="split" id="splitLine"><b>$100.00 × 24.1% = $24.10</b> target for day 1 <span>÷ 8 hours =</span> <b>$3.01 an hour</b></p>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
       <div class="tbl-wrap" id="wrapDays"><table class="grid" id="tblDays"></table></div>
@@ -487,7 +600,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <svg id="dial" viewBox="0 0 400 400" role="group" aria-label="24-hour clock, midnight at the top, with the work shift marked"></svg>
         <div class="core">
           <div class="k">Projected balance</div>
-          <div class="big"><span id="liveMain">$1,150</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
+          <div class="big"><span id="liveMain">$100</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
           <div class="earned" id="earned">+$0.00 this shift</div>
           <div class="next" id="nextLine">Shift starts in 5h 00m</div>
         </div>
@@ -497,16 +610,16 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
 
     <div class="stack">
       <div class="panel ledger">
-        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Sat, Nov 28 · 4 PM – 12 AM</span></div>
-        <label class="startpick" for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-11-28"></select><span class="push" id="lgPush" hidden></span></label>
+        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Mon, Nov 30 · 4 PM – 12 AM</span></div>
+        <label class="startpick" for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-11-30"></select><span class="push" id="lgPush" hidden></span></label>
         <dl>
-          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$1,150.00</dd>
-          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$1,150.00</dd>
-          <dt id="lgProfitLabel">Target 15.55% <small>whole shift</small></dt><dd id="lgProfit">$178.83</dd>
-          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$22.35</dd>
-          <dt id="lgReLabel">Reinvest 90%</dt><dd id="lgRe">$160.94</dd>
-          <dt id="lgWdLabel">Withdraw 10% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$17.88</dd>
-          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$1,310.94</dd>
+          <dt>Opening <small id="lgOpenAt">4:00 PM</small></dt><dd id="lgOpen">$100.00</dd>
+          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$100.00</dd>
+          <dt id="lgProfitLabel">Target 24.1% <small>whole shift</small></dt><dd id="lgProfit">$24.10</dd>
+          <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$3.01</dd>
+          <dt id="lgReLabel">Reinvest 100%</dt><dd id="lgRe">$24.10</dd>
+          <dt id="lgWdLabel">Withdraw 0% <small>paid at 12:00 AM</small></dt><dd class="wd" id="lgWd">$0.00</dd>
+          <dt class="em" id="lgCloseLabel">Close at 12:00 AM</dt><dd class="em" id="lgClose">$124.10</dd>
           <dt>Next payout in</dt><dd id="lgNext">13h 00m</dd>
           <dt>Withdrawn so far <small>finished days</small></dt><dd id="lgTotal">$0.00</dd>
         </dl>
@@ -515,11 +628,11 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
       <div class="panel goal">
         <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$100,000</span></div>
         <div class="gauge" role="progressbar" aria-label="Progress to goal" aria-valuemin="0" aria-valuemax="100" id="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
-        <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$999,000.00 to go</span></div>
+        <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$99,900.00 to go</span></div>
         <div class="eta">
           <span class="lbl" id="goalEtaK">Reaches the goal at · New York time</span>
-          <span class="eta-v" id="goalEta">Thu, Dec 31 · 10:00 PM</span>
-          <span class="dimtext" id="goalWhich">Day 34 · Hr 22</span>
+          <span class="eta-v" id="goalEta">Fri, Jan 1 · 12:00 AM</span>
+          <span class="dimtext" id="goalWhich">Day 32 · Hr 8</span>
         </div>
         <div class="countdown" id="countdown">
           <div><b id="cdD">36</b><span>days</span></div>
@@ -554,7 +667,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
     </div>
 
     <form class="panel" id="params" novalidate>
-      <div class="ph"><h2>Parameters</h2><button type="button" class="ghost" id="reset">Reset</button></div>
+      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$100K plan</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
       <div class="fields">
         <label for="pBal">Starting balance ($)<input id="pBal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pGoal">Goal ($)<input id="pGoal" type="number" min="1" step="any" inputmode="decimal"></label>
@@ -566,14 +679,138 @@ footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">15.55% ÷ 8 hours = 1.944% of the day's opening balance each hour.</p>
+      <p class="fine" id="pDerived">24.1% ÷ 8 hours = 3.013% of the day's opening balance each hour.</p>
       <div class="cust"><span id="custTx">Every day starts at the default time. Pick a different time for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Each day's target is a share of that day's opening balance, split evenly across the shift's hours. The payout happens when the shift ends. In the rest hours the balance holds still. If a day starts before the previous shift has ended, it starts when that shift ends. Times are New York.</p>
+      <p class="fine">These settings belong to the plan picked at the top. Each plan keeps its own, and Reset only resets that plan.</p>
       <p class="sync" id="sync" data-s="local">Saved in this browser.</p>
     </form>
   </section>
 
-  <footer>Projection only: every figure is calculated from the parameters on this page, not read from any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are.</footer>
+  </div>
+
+  <div class="view" id="viewTrade" role="tabpanel" aria-labelledby="vtTrade" hidden>
+  <section class="tm-hero">
+    <div class="panel">
+      <div class="ph"><h2>Next trade</h2><span class="pill next" id="tmSessPill">Session 1</span></div>
+      <div class="stake">
+        <span class="lbl" id="tmStakeK">Trade amount</span>
+        <span class="stake-v" id="tmStake">$0.00</span>
+        <span class="stake-sub" id="tmStakeSub">—</span>
+      </div>
+      <div class="wl">
+        <button type="button" class="btn-w" id="tmWin"><b>Win</b><small id="tmWinTx">—</small></button>
+        <button type="button" class="btn-l" id="tmLoss"><b>Loss</b><small id="tmLossTx">—</small></button>
+      </div>
+      <div class="tm-actions">
+        <button type="button" class="ghost" id="tmUndo">Undo last</button>
+        <button type="button" class="ghost hot" id="tmRestart" hidden>Start a new session</button>
+      </div>
+      <div class="kvs tm-kvs" id="tmKvs"></div>
+      <div class="alerts" id="tmAlerts" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph">
+        <h2>Session map</h2>
+        <span class="legend"><span><i class="sw-now"></i>Now</span><span><i class="sw-vis"></i>Passed</span><span><i class="sw-allin"></i>All-in</span></span>
+      </div>
+      <div class="smap"><table class="map" id="tmMap"></table></div>
+      <p class="note" id="tmMapNote"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph">
+      <h2>Trade log</h2>
+      <div class="sheet-ctl">
+        <button type="button" class="ghost" id="tmSample" hidden>Load your workbook's 13 rows</button>
+        <button type="button" class="ghost" id="tmClear">Clear log</button>
+      </div>
+    </div>
+    <p class="note top">One row per trade, like the workbook's Enter W/L column. Change a result or remove a row from its menu and every stake after it is recalculated. Red balance = below your stop loss · Gold outline = trade amount under $1 · Times are New York.</p>
+    <div class="tbl-wrap" id="tmLogWrap"><table class="grid" id="tmLog"></table></div>
+  </section>
+
+  <section class="lower">
+    <form class="panel" id="tmParams" novalidate>
+      <div class="ph"><h2>Calculations</h2><button type="button" class="ghost" id="tmReset">Workbook defaults</button></div>
+      <div class="fields">
+        <label for="tCap">Initial capital ($)<input id="tCap" type="number" min="0.01" step="any" inputmode="decimal"></label>
+        <label for="tPay">Payout (%)<input id="tPay" type="number" min="0.01" step="any" inputmode="decimal"></label>
+        <label for="tN">Total trades<input id="tN" type="number" min="2" max="30" step="1" inputmode="numeric"></label>
+        <label for="tK">Win trades<input id="tK" type="number" min="1" max="30" step="1" inputmode="numeric"></label>
+        <label for="tStop">Stop loss (%)<input id="tStop" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+        <label for="tLow">Low trade amount alert<select id="tLow"><option value="on">On</option><option value="off">Off</option></select></label>
+        <label for="tReset">New session starts<select id="tReset"><option value="wins">After the win trades are hit</option><option value="high">At every new high</option></select></label>
+        <label for="tKeep">Keep in new-high profit (%)<input id="tKeep" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+      </div>
+      <p class="err" id="tErr" role="alert"></p>
+      <div class="cust"><button type="button" class="ghost" id="tmUseBal">Use reactor balance</button><span>Sets initial capital to the Growth Reactor's projected balance right now, for the plan picked at the top.</span></div>
+      <div class="ledger sub-ledger"><dl id="tmDerived"></dl></div>
+      <p class="fine">Same math as the workbook's algo sheet. Each stake is sized so the session ends at the same capital whichever trades win, as long as the win trades come in before the losses run out. The last two settings are the algo sheet's hidden switches; leave them as they are to match the workbook.</p>
+      <p class="sync" id="tmSync" data-s="local">Saved in this browser.</p>
+    </form>
+
+    <div class="stack">
+      <div class="panel ledger">
+        <div class="ph"><h2>Session win rate</h2><span class="legend" id="tmRate">—</span></div>
+        <dl id="tmStats"></dl>
+      </div>
+
+      <div class="panel goal">
+        <div class="ph"><h2>Daily goals</h2><span class="pill gold" id="tmGoalPill">—</span></div>
+        <div class="fields one">
+          <label for="tTarget">Profit target ($)<input id="tTarget" type="number" min="0" step="any" inputmode="decimal"></label>
+        </div>
+        <label class="check" for="tFollow"><input type="checkbox" id="tFollow"><span>Follow the Growth Reactor's target for today · <b id="tFollowTx">—</b></span></label>
+        <div class="ledger sub-ledger"><dl id="tmGoals"></dl></div>
+        <div class="tm-gauge">
+          <div class="gauge" role="progressbar" aria-label="Today's logged profit against the target" aria-valuemin="0" aria-valuemax="100" id="tmGauge"><div class="gauge-fill" id="tmGaugeFill"></div></div>
+          <div class="gauge-row"><span class="pct" id="tmTodayPct">0%</span><span class="togo" id="tmTodayTx">—</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tmCalc">
+    <div class="ph">
+      <h2>Calculators</h2>
+      <div class="seg-toggle" role="group" aria-label="Calculator">
+        <button type="button" id="cRec" aria-pressed="true">Recovery ladder</button>
+        <button type="button" id="cPct" aria-pressed="false">% change</button>
+        <button type="button" id="cPay" aria-pressed="false">Payout check</button>
+      </div>
+    </div>
+    <div id="pnRec">
+      <div class="fields calc4">
+        <label for="rcSC">Session capital ($)<input id="rcSC" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label for="rcTC">Target capital ($)<input id="rcTC" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label for="rcPay">Payout (%)<input id="rcPay" type="number" min="0.01" step="any" inputmode="decimal"></label>
+        <label for="rcSteps">Steps<input id="rcSteps" type="number" min="1" max="12" step="1" inputmode="numeric"></label>
+      </div>
+      <div class="kvs calc-out" id="rcSum"></div>
+      <div class="tbl-wrap calc-out"><table class="grid" id="rcTbl"></table></div>
+      <p class="note">Each step stakes enough to win back every earlier stake plus the target profit, so any winning step nets the target. Red rows need more than the session capital.</p>
+    </div>
+    <div id="pnPct" hidden>
+      <div class="fields">
+        <label for="pcFrom">From ($)<input id="pcFrom" type="number" step="any" inputmode="decimal"></label>
+        <label for="pcTo">To ($)<input id="pcTo" type="number" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="kvs calc-out" id="pcOut"></div>
+    </div>
+    <div id="pnPay" hidden>
+      <div class="fields">
+        <label for="poAmt">Trade amount ($)<input id="poAmt" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label for="poPay">Payout (%)<input id="poPay" type="number" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="kvs calc-out" id="poOut"></div>
+    </div>
+  </section>
+  </div>
+
+  <footer>Projection only: the Growth Reactor calculates every figure from its parameters, and the Trade Manager works out stakes from the results you log. Nothing is read from a broker or any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. Two plans share the Growth Reactor; the Plan switch at the top flips between them.</footer>
   </main>
 </div>
 
@@ -586,16 +823,65 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const HOUR = 36e5, DAY = 864e5;
 // Each day has one work shift. Its start time is picked per day (default 4 PM New York); the daily target
 // is split evenly across the shift's hours, and the rest of the day's hours hold the balance still.
-const DEF = { bal: 1150, goal: 100000, daily: 15.55, wd: 10, defStart: 16, len: 8, start: "2026-11-28", end: "2026-12-31", starts: {} };
-const KEY = "growth-reactor-ledger:params:v20";
-const OLD19 = "growth-reactor-ledger:params:v19", OLD18 = "growth-reactor-ledger:params:v18", OLD17 = "growth-reactor-ledger:params:v17", OLD16 = "growth-reactor-ledger:params:v16", OLD15 = "growth-reactor-ledger:params:v15", OLD14 = "growth-reactor-ledger:params:v14";
 
 function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
+/* ---------- the two plans: same model, each with its own defaults, browser save and account save ---------- */
+const LS = "growth-reactor-ledger:params:";
+const PLAN_KEY = "growth-reactor-ledger:plan", TAB_KEY = "growth-reactor-ledger:tab";
+function readOld(v) {
+  try { const o = JSON.parse(localStorage.getItem(LS + v) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
+}
+function fromV14(old, m) {
+  const os = parseDate(old.start), oe = parseDate(old.end);
+  if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
+  return m;
+}
+// This version: both plans start with $100 on Mon, Nov 30 and run through Thu, Dec 31 (32 shifts), with nothing withdrawn.
+// Each daily % is the lowest (to 0.01%) that reaches the plan's goal by the end of the Dec 31 shift with 0% withdrawn.
+// Saved settings from earlier versions keep their other choices (start time, shift length, per-day starts)
+// and move to the new balance, dates, goal, daily % and 0% withdraw share.
+const NEW = { bal: 100, start: "2026-11-30", end: "2026-12-31", wd: 0 };
+const PLANS = {
+  // the $100,000 plan (saved as v23 in the browser, version 7 in the account)
+  k100: {
+    DEF: { bal: 100, goal: 100000, daily: 24.1, wd: 0, defStart: 16, len: 8, start: "2026-11-30", end: "2026-12-31", starts: {} },
+    key: LS + "v23", doc: "plan", v: 7,
+    load() {
+      const raw = readOld("v23"); if (raw) return raw;
+      const next = { ...NEW, goal: 100000, daily: 24.1 };   // $100 from Nov 30, no withdrawal: 24.1% a day reaches $100,000 by Dec 31
+      const old = readOld("v21") || readOld("v20") || readOld("v19") || readOld("v18") || readOld("v17"); if (old) return { ...old, ...next };
+      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, ...next };
+      if (readOld("v14")) return next;
+      return null;
+    },
+    fromCloud(b) {
+      return b.v === 7 ? b.params : { ...b.params, ...(b.v >= 2 ? {} : { defStart: 16 }), ...NEW, goal: 100000, daily: 24.1 };
+    }
+  },
+  // the $1,000,000 plan (saved as v24 in the browser, version 5 in the account)
+  m1: {
+    DEF: { bal: 100, goal: 1000000, daily: 33.36, wd: 0, defStart: 16, len: 8, start: "2026-11-30", end: "2026-12-31", starts: {} },
+    key: LS + "v24", doc: "plan-1m", legacy: "plan", legacyMax: 3, v: 5,
+    load() {
+      const raw = readOld("v24"); if (raw) return raw;
+      const next = { ...NEW, goal: 1000000, daily: 33.36 };   // $100 from Nov 30, no withdrawal: 33.36% a day reaches $1,000,000 by Dec 31
+      const old = readOld("v22") || readOld("v18") || readOld("v17"); if (old) return { ...old, ...next };
+      const v16 = readOld("v16") || readOld("v15"); if (v16) return { ...v16, defStart: 16, ...next };
+      if (readOld("v14")) return next;
+      return null;
+    },
+    fromCloud(b) {
+      return b.v === 5 ? b.params : { ...b.params, ...(b.v >= 2 ? {} : { defStart: 16 }), ...NEW, goal: 1000000, daily: 33.36 };
+    }
+  }
+};
+const hasPlan = (id) => Object.prototype.hasOwnProperty.call(PLANS, id);
+
 // keep only well-formed settings (used for browser storage and the account copy alike)
-function clean(src) {
-  const o = { ...DEF, starts: {} };
+function clean(src, id) {
+  const o = { ...PLANS[id].DEF, starts: {} };
   if (!src || typeof src !== "object") return o;
   const num = (v) => (typeof v === "number" ? v : parseFloat(v));
   if (num(src.bal) > 0) o.bal = num(src.bal);
@@ -615,36 +901,18 @@ function clean(src) {
   return o;
 }
 
-let P = clean(null);
-try {
-  const raw = localStorage.getItem(KEY);
-  const v19 = raw ? null : JSON.parse(localStorage.getItem(OLD19) || "null");
-  const v18 = raw || v19 ? null : JSON.parse(localStorage.getItem(OLD18) || "null");
-  const v17 = raw || v19 || v18 ? null : JSON.parse(localStorage.getItem(OLD17) || "null");
-  const v16 = raw || v19 || v18 || v17 ? null : JSON.parse(localStorage.getItem(OLD16) || "null");
-  if (raw) P = clean(JSON.parse(raw));
-  else if (v19 && typeof v19 === "object") P = clean({ ...v19, daily: 15.55 });   // keep settings, 15.55% a day reaches $100,000 by Dec 31
-  else if (v18 && typeof v18 === "object") P = clean({ ...v18, goal: 100000, daily: 15.55 });   // keep settings, goal $100,000
-  else if (v17 && typeof v17 === "object") P = clean({ ...v17, bal: 1150, goal: 100000, daily: 15.55 });   // keep settings, start at $1,150
-  else if (v16 && typeof v16 === "object") P = clean({ ...v16, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 });   // keep settings, move the default to 4 PM
-  else {
-    const v15 = JSON.parse(localStorage.getItem(OLD15) || "null");
-    if (v15 && typeof v15 === "object") P = clean({ ...v15, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 });
-    else {
-      const old = JSON.parse(localStorage.getItem(OLD14) || "null");
-      if (old && typeof old === "object") {
-        const m = { bal: 1150, goal: 100000, wd: old.wd };
-        m.daily = 15.55;
-        const os = parseDate(old.start), oe = parseDate(old.end);
-        if (!isNaN(os) && !isNaN(oe) && oe - DAY >= os) { m.start = old.start; m.end = iso(oe - DAY); }
-        P = clean(m);
-      }
-    }
-  }
-} catch (e) {}
+const PS = {};                                   // each plan's settings
+for (const id in PLANS) {
+  let src = null; try { src = PLANS[id].load(); } catch (e) {}
+  PS[id] = clean(src, id);
+  // give each plan its own saved copy from the first visit, so later edits to one plan never leak into the other
+  try { if (localStorage.getItem(PLANS[id].key) === null) localStorage.setItem(PLANS[id].key, JSON.stringify(PS[id])); } catch (e) {}
+}
+let cur = "k100";
+try { const a = localStorage.getItem(PLAN_KEY); if (hasPlan(a)) cur = a; } catch (e) {}
+let P = PS[cur];                                 // the plan on screen
 
-/* ---------- saving: this browser always, the viewer's account when available ---------- */
-let cloud = null, cloudTimer = 0, cloudBusy = false, cloudAgain = false, editedEarly = false;
+/* ---------- saving: this browser always, the viewer's account when available (each plan separately) ---------- */
 const SYNC_TX = {
   local: "Saved in this browser.",
   ready: "Your changes save to your account, so they follow you to any device where you're signed in.",
@@ -652,49 +920,72 @@ const SYNC_TX = {
   saved: "Saved to your account. Open this page on any device where you're signed in to see the same plan.",
   error: "Couldn't save to your account just now. Your changes are kept in this browser."
 };
+const CS = {};
+for (const id in PLANS) CS[id] = { ref: null, timer: 0, busy: false, again: false, edited: false, s: "local" };
 function setSync(s) { const n = $("sync"); n.dataset.s = s; n.textContent = SYNC_TX[s]; }
+function setPlanSync(id, s) { CS[id].s = s; if (id === cur) setSync(s); }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
-  editedEarly = true;
-  if (cloud) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 700); }
+  const id = cur, c = CS[id];
+  PS[id] = P;
+  try { localStorage.setItem(PLANS[id].key, JSON.stringify(P)); } catch (e) {}
+  c.edited = true;
+  if (c.ref) { clearTimeout(c.timer); c.timer = setTimeout(() => pushCloud(id), 700); }
+  renderSwitch();
 }
-async function pushCloud() {
-  if (!cloud) return;
-  if (cloudBusy) { cloudAgain = true; return; }
-  cloudBusy = true; setSync("saving");
+async function pushCloud(id) {
+  const c = CS[id];
+  if (!c.ref) return;
+  if (c.busy) { c.again = true; return; }
+  c.busy = true; setPlanSync(id, "saving");
   try {
-    await cloud.set({ params: JSON.parse(JSON.stringify(P)), v: 5, savedAt: Date.now() });
-    setSync("saved");
+    await c.ref.set({ params: JSON.parse(JSON.stringify(PS[id])), v: PLANS[id].v, savedAt: Date.now() });
+    setPlanSync(id, "saved");
   } catch (e) {
     const code = e && e.code;
-    if (code === "invalid_argument" || code === "revoked" || code === "not_granted") { cloud = null; setSync("local"); }
-    else setSync("error");
+    if (code === "invalid_argument" || code === "revoked" || code === "not_granted") { c.ref = null; setPlanSync(id, "local"); }
+    else setPlanSync(id, "error");
   }
-  cloudBusy = false;
-  if (cloudAgain) { cloudAgain = false; pushCloud(); }
+  c.busy = false;
+  if (c.again) { c.again = false; pushCloud(id); }
+}
+async function initPlanCloud(db, uid, id) {
+  const c = CS[id], pl = PLANS[id];
+  try {
+    const ref = db.doc("data/users/" + uid + "/" + pl.doc);
+    let timer;
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => { timer = setTimeout(() => rej({ code: "timeout" }), 10000); })]);
+    clearTimeout(timer);
+    c.ref = ref;
+    let body = snap.exists ? snap.data() : null, legacy = false;
+    // both original pages saved to one account record; the $1M plan picks up its own older save from there once
+    if (!(body && body.params) && pl.legacy) {
+      try {
+        const old = await db.doc("data/users/" + uid + "/" + pl.legacy).get();
+        const ob = old.exists ? old.data() : null;
+        if (ob && ob.params && typeof ob.params === "object" && !(ob.v > (pl.legacyMax || pl.v))) { body = ob; legacy = true; }
+      } catch (e) {}
+    }
+    if (c.edited) { pushCloud(id); return; }          // the viewer already changed this plan here: keep it
+    if (body && body.params && typeof body.params === "object") {
+      PS[id] = clean(pl.fromCloud(body), id);
+      try { localStorage.setItem(pl.key, JSON.stringify(PS[id])); } catch (e) {}
+      if (id === cur) { P = PS[id]; fillForm(); readForm(); rebuild(true); }
+      renderSwitch();
+      if (legacy) pushCloud(id); else setPlanSync(id, "saved");   // copy it into this plan's own record
+    } else setPlanSync(id, "ready");
+  } catch (e) { c.ref = null; setPlanSync(id, "local"); }
 }
 async function initCloud() {
   try {
     const C = window.claude;
     if (!C || typeof C.use !== "function") return;
-    editedEarly = false;
+    for (const id in CS) CS[id].edited = false;
     const [db, user] = await Promise.all([C.use("db"), C.use("user")]);
     const uid = user ? await user.id() : null;
     if (!db || !uid) return;
-    const ref = db.doc("data/users/" + uid + "/plan");
-    let timer;
-    const snap = await Promise.race([ref.get(), new Promise((_, rej) => { timer = setTimeout(() => rej({ code: "timeout" }), 10000); })]);
-    clearTimeout(timer);
-    cloud = ref;
-    const body = snap.exists ? snap.data() : null;
-    if (editedEarly) { pushCloud(); return; }          // the viewer already changed something here: keep it
-    if (body && body.params && typeof body.params === "object") {
-      P = clean(body.v === 5 ? body.params : body.v === 4 ? { ...body.params, daily: 15.55 } : body.v === 3 ? { ...body.params, goal: 100000, daily: 15.55 } : body.v === 2 ? { ...body.params, bal: 1150, goal: 100000, daily: 15.55 } : { ...body.params, defStart: 16, bal: 1150, goal: 100000, daily: 15.55 });
-      try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
-      fillForm(); readForm(); rebuild(true);
-      setSync("saved");
-    } else setSync("ready");
-  } catch (e) { cloud = null; setSync("local"); }
+    tmInitCloud(db, uid);
+    await Promise.all(Object.keys(PLANS).map((id) => initPlanCloud(db, uid, id)));
+  } catch (e) { for (const id in CS) { CS[id].ref = null; setPlanSync(id, "local"); } }
 }
 
 /* ---------- day / night ---------- */
@@ -1331,7 +1622,7 @@ function readForm() {
   return msg ? null : v;
 }
 function renderStatic() {
-  $("sub").textContent = subTx();
+  $("sub").textContent = view === "trade" ? tmSubTx() : subTx();
   $("daysNote").textContent = `All 24 hours of each date, New York time. Pick when each day's ${M.L}-hour shift starts in the Start column. Work hours add that day's target ÷ ${M.L}; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.`;
   $("planNote").textContent = `Each day's shift ends ${M.L} hours after it starts, and the withdraw share of that shift's profit is paid out then. The rest stays in and sets the next day's target. Tap a day to see its hours.`;
   $("pDerived").textContent = `${pctTx(P.daily)} ÷ ${M.L} hours = ${pct3(P.daily / M.L)} of the day's opening balance each hour · ${usd.format(M.days[0].per)} an hour on day 1.`;
@@ -1353,7 +1644,7 @@ $("params").addEventListener("input", (e) => {
   const v = readForm(); if (v) { P = { ...v, starts: P.starts }; save(); rebuild(); }
 });
 $("params").addEventListener("submit", (e) => e.preventDefault());
-$("reset").addEventListener("click", () => { P = clean(null); fillForm(); readForm(); save(); rebuild(); });
+$("reset").addEventListener("click", () => { P = clean(null, cur); fillForm(); readForm(); save(); rebuild(); });
 $("clearStarts").addEventListener("click", () => { P.starts = {}; save(); rebuild(true); });
 function setScale(s) {
   scale = s;
@@ -1366,7 +1657,7 @@ $("scLog").addEventListener("click", () => setScale("log"));
 
 /* ---------- spreadsheet views (rows are calendar dates, 24 hours each) ---------- */
 let sheetTab = "days", hView = "one", hDaySel = null, sheetKey = "";
-try { const t = localStorage.getItem(KEY + ":tab"); if (t === "days" || t === "hours" || t === "plan") sheetTab = t; } catch (e) {}
+try { const t = localStorage.getItem(TAB_KEY) || localStorage.getItem(PLANS[cur].key + ":tab"); if (t === "days" || t === "hours" || t === "plan") sheetTab = t; } catch (e) {}
 const TABS = { days: [$("tabDays"), $("pnDays"), $("wrapDays")], hours: [$("tabHours"), $("pnHours"), $("wrapHours")], plan: [$("tabPlan"), $("pnPlan"), $("wrapPlan")] };
 const rowOf = (ms) => Math.floor((ms - M.s) / DAY);
 const rowNow = (st) => Math.max(0, Math.min(M.R - 1, rowOf(st.now)));
@@ -1538,7 +1829,7 @@ function jumpToNow() {
 }
 function showTab(t) {
   sheetTab = t;
-  try { localStorage.setItem(KEY + ":tab", t); } catch (e) {}
+  try { localStorage.setItem(TAB_KEY, t); } catch (e) {}
   for (const k in TABS) {
     const [b, p] = TABS[k], on = k === t;
     b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; p.hidden = !on;
@@ -1587,6 +1878,511 @@ for (const id of ["tblDays", "tblPlan"]) {
   });
 }
 
+/* ---------- plan switch ---------- */
+const PS_BTNS = [...document.querySelectorAll(".ps-btn")];
+function renderSwitch() {
+  for (const b of PS_BTNS) {
+    const id = b.dataset.plan, p = id === cur ? P : PS[id], on = id === cur;
+    const rate = `${pctTx(p.daily)} a day`;
+    b.setAttribute("aria-pressed", String(on));
+    b.querySelector("b").textContent = usdC.format(p.goal);
+    b.querySelector("small").textContent = rate;
+    b.setAttribute("aria-label", `${usd0.format(p.goal)} plan, ${rate}`);
+  }
+  $("paramsPlan").textContent = `${usdC.format(P.goal)} plan`;
+}
+function switchPlan(id) {
+  if (id === cur || !hasPlan(id)) return;
+  PS[cur] = P;
+  cur = id; P = PS[id];
+  try { localStorage.setItem(PLAN_KEY, id); } catch (e) {}
+  fillForm(); readForm(); rebuild();
+  setSync(CS[id].s);
+  renderSwitch();
+  renderSheet(); jumpToNow();
+  const main = document.querySelector(".main");
+  main.classList.remove("swap"); void main.offsetWidth; main.classList.add("swap");
+}
+for (const b of PS_BTNS) b.addEventListener("click", () => switchPlan(b.dataset.plan));
+
+/* ---------- view switch: Growth Reactor | Trade Manager ---------- */
+const VIEW_KEY = "growth-reactor-ledger:view";
+let view = "reactor";
+try { const v = localStorage.getItem(VIEW_KEY); if (v === "reactor" || v === "trade") view = v; } catch (e) {}
+const VIEWS = { reactor: [$("vtReactor"), $("viewReactor")], trade: [$("vtTrade"), $("viewTrade")] };
+function showView(v) {
+  view = v;
+  try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+  for (const k in VIEWS) {
+    const [b, p] = VIEWS[k], on = k === v;
+    b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; p.hidden = !on;
+  }
+  $("sub").textContent = v === "trade" ? tmSubTx() : subTx();
+  if (v === "reactor" && lastSt) { drawChart(lastSt); jumpToNow(); }
+}
+for (const k in VIEWS) VIEWS[k][0].addEventListener("click", () => showView(k));
+$("vtabs").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  e.preventDefault();
+  const nv = view === "reactor" ? "trade" : "reactor";
+  showView(nv); VIEWS[nv][0].focus();
+});
+$("chTm").addEventListener("click", () => { showView("trade"); $("vtabs").scrollIntoView({ block: "start" }); });
+
+/* ---------- trade manager: Trade_Manager_v2.01.xlsx ---------- */
+// Same math as the workbook's "algo (DONT DELETE)" sheet. A session aims for k wins out of n trades at the given
+// payout. Each stake is sized so that k wins end the session at the same capital whichever trades win; once no
+// losses are left, the next trade is all-in. Settings, the trade log and the calculators live in one record.
+const TM_KEY = "growth-reactor-ledger:trades:v1", CALC_KEY = "growth-reactor-ledger:calc", TM_MAX = 4000;
+const TM_DEF = { cap: 100, n: 7, k: 2, pay: 92, stop: 5, keep: 100, reset: "wins", low: true, target: 60, follow: false,
+  rc: { sc: 1000, tc: 1450, pay: 92, steps: 4 }, pc: { from: 2000, to: 2200 }, po: { amt: 100, pay: 80 } };
+const TM_SAMPLE = ["W", "L", "L", "L", "L", "L", "L", "L", "L", "L", "L", "L", "L"];   // Enter W/L, MAIN PAGE rows 4–16
+function tmClean(src) {
+  const c = { ...TM_DEF, rc: { ...TM_DEF.rc }, pc: { ...TM_DEF.pc }, po: { ...TM_DEF.po } };
+  const out = { cfg: c, log: [] };
+  if (!src || typeof src !== "object") return out;
+  const s = src.cfg && typeof src.cfg === "object" ? src.cfg : {};
+  const num = (v) => (typeof v === "number" ? v : parseFloat(v));
+  if (num(s.cap) > 0) c.cap = num(s.cap);
+  const n = Math.floor(num(s.n)); if (n >= 2 && n <= 30) c.n = n;
+  const k = Math.floor(num(s.k)); if (k >= 1 && k <= c.n) c.k = k; else if (c.k > c.n) c.k = c.n;
+  if (num(s.pay) > 0 && num(s.pay) <= 1000) c.pay = num(s.pay);
+  if (num(s.stop) >= 0 && num(s.stop) <= 100) c.stop = num(s.stop);
+  if (num(s.keep) >= 0 && num(s.keep) <= 100) c.keep = num(s.keep);
+  if (s.reset === "wins" || s.reset === "high") c.reset = s.reset;
+  if (typeof s.low === "boolean") c.low = s.low;
+  if (num(s.target) >= 0) c.target = num(s.target);
+  if (typeof s.follow === "boolean") c.follow = s.follow;
+  const sub = (o, d, keys) => { if (o && typeof o === "object") for (const key of keys) if (isFinite(num(o[key]))) d[key] = num(o[key]); };
+  sub(s.rc, c.rc, ["sc", "tc", "pay", "steps"]); sub(s.pc, c.pc, ["from", "to"]); sub(s.po, c.po, ["amt", "pay"]);
+  c.rc.steps = Math.max(1, Math.min(12, Math.floor(c.rc.steps) || 4));
+  if (Array.isArray(src.log)) {
+    for (const x of src.log.slice(-TM_MAX)) {
+      if (!x || typeof x !== "object") continue;
+      const t = typeof x.t === "number" && isFinite(x.t) ? x.t : null;
+      if (x.r === "W" || x.r === "L") out.log.push({ r: x.r, t });
+      else if (x.r === "N" && num(x.cap) > 0) out.log.push({ r: "N", t, cap: num(x.cap) });
+    }
+  }
+  return out;
+}
+let TM = tmClean(null);
+TM.log = TM_SAMPLE.map((r) => ({ r, t: null }));            // first visit: open on the workbook's own log
+try { const raw = JSON.parse(localStorage.getItem(TM_KEY) || "null"); if (raw && typeof raw === "object") TM = tmClean(raw); } catch (e) {}
+
+// V[e][w]: how many times its current balance a session finishes with, after e trades of which w won.
+function tmMatrix(n, k, q) {
+  const V = [];
+  for (let e = n; e >= 0; e--) {
+    V[e] = [];
+    for (let w = k; w >= 0; w--) {
+      let v;
+      if (w >= k) v = 1;                                   // target reached
+      else if (k - w > n - e) v = Infinity;                // too few trades left to reach it
+      else if (k - w === n - e) v = Math.pow(q, n - e);    // every trade left has to win
+      else { const a = V[e + 1][w], b = V[e + 1][w + 1]; v = q * a * b / (a + (q - 1) * b); }
+      V[e][w] = v;
+    }
+  }
+  return V;
+}
+// share of the balance to stake after e trades with w wins (1 = all-in)
+function tmFrac(V, q, e, w) {
+  const a = V[e + 1] ? V[e + 1][w] : Infinity, b = V[e + 1] ? V[e + 1][w + 1] : 1;
+  if (!isFinite(a)) return 1;
+  const f = (a - b) / (a + (q - 1) * b);
+  return isFinite(f) ? Math.max(0, Math.min(1, f)) : 1;
+}
+let TR = null;                                             // the log, worked through
+function tmRun() {
+  const c = TM.cfg, q = 1 + c.pay / 100, n = c.n, k = c.k, V = tmMatrix(n, k, q), keep = c.keep / 100;
+  let F = c.cap, G = c.cap, H = 0, I = 0, base = c.cap, stop = null, sess = 1, sOpen = c.cap, no = 0, path = [[0, 0]];
+  const rows = [{ kind: "sess", sess, open: F }];
+  const S = { won: 0, lost: 0, sWon: 0, sLost: 0, aside: 0, peak: F, low: F, segLow: F, net: 0, staked: 0 };
+  TM.log.forEach((x, idx) => {
+    if (x.r === "N") {
+      F = G = base = x.cap; H = I = 0; stop = null; sess++; sOpen = F; path = [[0, 0]]; S.segLow = F;
+      rows.push({ kind: "sess", sess, open: F, restart: true, t: x.t });
+      return;
+    }
+    if (stop) { rows.push({ kind: "skip", idx, x }); return; }
+    const e = H + I, stake = tmFrac(V, q, e, I) * F, B = x.r === "W" ? 1 : 0, D = stake * (q - 1) * B;
+    const aside = B ? (D - (D + F <= G ? D : G - F)) * (1 - keep) : 0;
+    const nF = B ? (F + D - G >= 0 ? G + (D - (G - F)) * keep : F + D) : F - stake;
+    const closed = c.reset === "wins" ? I + B === k : nF >= G;
+    no++;
+    const row = { kind: "trade", idx, x, no, sess, inSess: e + 1, stake, ret: B ? D : -stake, bal: nF, w: I + B, l: H + 1 - B, closed, lost: false, base,
+      low: c.low && stake > 0 && stake < 0.99, below: nF < base * (1 - c.stop / 100) };
+    S.won += B; S.lost += 1 - B; S.aside += aside; S.net += row.ret; S.staked += stake;
+    F = nF; G = Math.max(G, nF); H = closed ? 0 : H + 1 - B; I = closed ? 0 : I + B;
+    S.peak = Math.max(S.peak, F); S.low = Math.min(S.low, F); S.segLow = Math.min(S.segLow, F);
+    rows.push(row);
+    if (closed) { S.sWon++; sess++; sOpen = F; path = [[0, 0]]; rows.push({ kind: "sess", sess, open: F }); return; }
+    if (H >= 1 + n - k) { row.lost = true; S.sLost++; stop = "lost"; return; }
+    if (I >= k) { stop = "over"; return; }
+    path.push([H, I]);
+  });
+  let next = null;
+  if (!stop) {
+    const f = tmFrac(V, q, H + I, I), stake = f * F, D = stake * (q - 1);
+    next = { f, stake, allIn: f > 1 - 1e-9, winRet: D, winBal: F + D - G >= 0 ? G + (D - (G - F)) * keep : F + D, lossBal: F - stake };
+  }
+  TR = { c, q, n, k, V, keep, F, G, H, I, base, stop, sess, sOpen, path, rows, S, next, no, gain: V[0][0] - 1, stopLvl: base * (1 - c.stop / 100) };
+  return TR;
+}
+
+/* rendering */
+const sMoney = (v) => (v >= 0.005 ? "+" : v <= -0.005 ? "−" : "") + usd.format(Math.abs(v));
+const pct2 = (v) => (v * 100).toFixed(2) + "%";
+const sPct = (v) => (v >= 0.00005 ? "+" : v <= -0.00005 ? "−" : "") + (Math.abs(v) * 100).toFixed(2) + "%";
+const tmWhen = (t) => (t == null ? "Workbook" : `${fDay.format(t)} · ${fT.format(t)}`);
+const plural = (v, one, many) => `${v} ${v === 1 ? one : many}`;
+const kvH = (k, v, s, cls) => `<div class="kv"><span>${k}</span><b${cls ? ` class="${cls}"` : ""}>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
+function tmSubTx() {
+  const c = TM.cfg, g = TR ? TR.gain : tmMatrix(c.n, c.k, 1 + c.pay / 100)[0][0] - 1;
+  return `Trade manager · ${usd.format(c.cap)} capital · ${plural(c.k, "win", "wins")} in ${c.n} trades at ${pctTx(c.pay)} payout · +${pct2(g)} a session · stop loss ${pctTx(c.stop)}`;
+}
+function tmRenderHero() {
+  const r = TR, c = r.c, nx = r.next, sv = $("tmStake");
+  $("tmSessPill").textContent = `Session ${r.sess}`;
+  const left = (r.n - r.k) - r.H;
+  if (nx) {
+    sv.textContent = usd.format(nx.stake); sv.dataset.s = nx.allIn ? "allin" : "";
+    $("tmStakeK").textContent = nx.allIn ? "Trade amount · all-in" : "Trade amount";
+    $("tmStakeSub").textContent = `Trade ${r.H + r.I + 1} of ${r.n} · ${r.I} of ${plural(r.k, "win", "wins")} · ` +
+      `${left === 0 ? "no losses left" : plural(left, "loss", "losses") + " left"} · ${pct2(nx.f)} of the balance`;
+    $("tmWinTx").textContent = `+${usd.format(nx.winRet)} → ${usd.format(nx.winBal)}`;
+    $("tmLossTx").textContent = `−${usd.format(nx.stake)} → ${usd.format(nx.lossBal)}`;
+  } else {
+    sv.textContent = usd.format(r.F); sv.dataset.s = "lost";
+    $("tmStakeK").textContent = r.stop === "lost" ? "Session lost · balance" : "Session over · balance";
+    $("tmStakeSub").textContent = r.stop === "lost" ? `The all-in trade lost, so session ${r.sess} ended at ${usd.format(r.F)}. Logging is paused until you start a new session.` :
+      `Session ${r.sess} hit its ${plural(r.k, "win", "wins")} without a new high. Logging is paused until you start a new session.`;
+    $("tmWinTx").textContent = "Paused"; $("tmLossTx").textContent = "Paused";
+  }
+  $("tmWin").disabled = $("tmLoss").disabled = !nx || TM.log.length >= TM_MAX;
+  $("tmUndo").disabled = !TM.log.length;
+  const rs = $("tmRestart");
+  rs.hidden = !!nx;
+  rs.textContent = `Start a new session with ${usd.format(c.cap)}`;
+  $("tmKvs").innerHTML =
+    kvH("Balance", usd.format(r.F), null, r.F < r.stopLvl ? "bad" : "") +
+    kvH("Session opened", usd.format(r.sOpen)) +
+    kvH("Session target", usd.format(r.sOpen * (1 + r.gain)), `+${pct2(r.gain)}`) +
+    kvH("Stop loss", usd.format(r.stopLvl), `${pctTx(c.stop)} below ${usd.format(r.base)}`, r.S.segLow < r.stopLvl ? "bad" : "");
+  const al = [];
+  if (r.stop === "lost") al.push(`<div class="alert"><b>Session lost</b>Balance went to ${usd.format(r.F)} on trade ${r.no}. The workbook stops at the same row.</div>`);
+  if (r.F < r.stopLvl) al.push(`<div class="alert"><b>Stop loss</b>Balance ${usd.format(r.F)} is under your ${usd.format(r.stopLvl)} stop.</div>`);
+  if (nx && nx.allIn && r.H + r.I > 0) al.push(`<div class="alert gold"><b>All-in</b>No losses left this session, so this trade stakes the whole balance.</div>`);
+  if (nx && c.low && nx.stake > 0 && nx.stake < 0.99) al.push(`<div class="alert gold"><b>Low trade amount</b>The next trade amount, ${usd.format(nx.stake)}, is under $1.</div>`);
+  $("tmAlerts").innerHTML = al.join("");
+}
+function tmRenderMap() {
+  const r = TR, n = r.n, k = r.k, V = r.V, q = r.q, live = !!r.next;
+  // anchor on the live score, or on the session's opening balance once it is over
+  const ah = live ? r.H : 0, aw = live ? r.I : 0, target = (live ? r.F : r.sOpen) * V[ah + aw][aw];
+  const seen = new Set(r.path.map(([h, w]) => h + "," + w));
+  let h = `<thead><tr><th class="rh">Losses ↓ · Wins →</th>`;
+  for (let w = 0; w < k; w++) h += `<th>${w} W</th>`;
+  h += `</tr></thead><tbody>`;
+  for (let L = 0; L <= n - k; L++) {
+    h += `<tr><th class="rh">${L} L</th>`;
+    for (let w = 0; w < k; w++) {
+      const bal = target / V[L + w][w], f = tmFrac(V, q, L + w, w), st = f * bal, allIn = f > 1 - 1e-9;
+      const now = live && L === r.H && w === r.I, vis = !now && seen.has(L + "," + w);
+      h += `<td class="${now ? "now" : vis ? "vis" : ""}${allIn ? " allin" : ""}" title="${plural(w, "win", "wins")}, ${plural(L, "loss", "losses")}: trade ${usd.format(st)} out of ${usd.format(bal)}">` +
+        `${usd.format(st)}<small>${allIn ? "all-in" : "of " + usd.format(bal)}</small></td>`;
+    }
+    h += `</tr>`;
+  }
+  $("tmMap").innerHTML = h + `</tbody>`;
+  $("tmMapNote").textContent = `Each cell is the trade amount for that score, out of the balance shown under it. ` +
+    `${plural(k, "win", "wins")} before the ${n - k + 1}th loss ends the session at ${usd.format(target)}; ${plural(n - k + 1, "loss", "losses")} take it to $0.` +
+    (r.c.reset === "high" ? " With new sessions at every new high, a fresh session starts whenever the balance tops its peak." : "");
+}
+function tmWlSelect(row) {
+  const W = row.x.r === "W";
+  return `<select class="wlsel ${W ? "w" : "l"}" data-idx="${row.idx}" aria-label="Result, ${tmWhen(row.x.t)}">` +
+    `<option value="W"${W ? " selected" : ""}>W</option><option value="L"${W ? "" : " selected"}>L</option><option value="X">Remove</option></select>`;
+}
+function tmRenderLog() {
+  const r = TR, c = r.c;
+  let h = `<thead><tr><th class="sc1">No.</th><th>Logged</th><th>Session · trade</th><th>Enter W/L</th><th>Trade amount</th><th>Return</th><th>Current balance</th><th>Session score</th><th>vs start</th><th>Status</th></tr></thead><tbody>`;
+  for (const row of r.rows) {
+    if (row.kind === "sess") {
+      h += `<tr class="dayhead"><td colspan="10"><span>SESSION ${row.sess} · opens with ${usd.format(row.open)} · aims for ${usd.format(row.open * (1 + r.gain))}` +
+        `${row.restart ? " · new start" + (row.t != null ? ` ${fDay.format(row.t)} · ${fT.format(row.t)}` : "") : ""}</span></td></tr>`;
+    } else if (row.kind === "skip") {
+      h += `<tr class="r-pre"><td class="sc1">·</td><td class="tl">${tmWhen(row.x.t)}</td><td class="nil">–</td><td class="tl">${tmWlSelect(row)}</td>` +
+        `<td class="tl" colspan="5">Not counted: the session had already ended (the workbook leaves these rows blank)</td><td class="tl"><span class="pill pre">Not counted</span></td></tr>`;
+    } else {
+      const W = row.x.r === "W";
+      const pill = row.lost ? `<span class="pill done">Session lost</span>` : row.closed ? `<span class="pill gold">Target hit</span>` :
+        W ? `<span class="pill left">Win</span>` : `<span class="pill done">Loss</span>`;
+      h += `<tr><td class="sc1">${row.no}</td><td class="tl">${tmWhen(row.x.t)}</td><td>${row.sess} · ${row.inSess}/${r.n}</td><td class="tl">${tmWlSelect(row)}</td>` +
+        `<td${row.low ? ' class="low"' : ""}>${usd.format(row.stake)}</td><td class="${W ? "c-win" : "c-loss"}">${sMoney(row.ret)}</td>` +
+        `<td class="em${row.below ? " below" : ""}">${usd.format(row.bal)}</td><td>${row.w} W · ${row.l} L</td><td>${sPct(row.bal / row.base - 1)}</td><td class="tl">${pill}</td></tr>`;
+    }
+  }
+  if (r.next) {
+    const nx = r.next, low = c.low && nx.stake > 0 && nx.stake < 0.99;
+    h += `<tr class="r-next"><td class="sc1">${r.no + 1}</td><td class="tl">Next</td><td>${r.sess} · ${r.H + r.I + 1}/${r.n}</td>` +
+      `<td class="tl"><span class="mini"><button type="button" class="btn-w" data-wl="W" aria-label="Log trade ${r.no + 1} as a win">W</button><button type="button" class="btn-l" data-wl="L" aria-label="Log trade ${r.no + 1} as a loss">L</button></span></td>` +
+      `<td class="em${low ? " low" : ""}">${usd.format(nx.stake)}</td><td class="nil">–</td><td class="nil">${usd.format(r.F)}</td><td>${r.I} W · ${r.H} L</td><td class="nil">–</td><td class="tl"><span class="pill next">Up next</span></td></tr>`;
+  } else {
+    h += `<tr class="r-pre"><td class="sc1">·</td><td class="tl" colspan="9">Logging is paused because session ${r.sess} ${r.stop === "lost" ? "was lost" : "is over"}. Start a new session from the Next trade panel.</td></tr>`;
+  }
+  if (!TM.log.length) h += `<tr class="empty"><td colspan="10">No trades logged yet. After each trade, tap Win or Loss in the Next trade panel or in the row above.</td></tr>`;
+  const tot = r.S.won + r.S.lost;
+  h += `</tbody><tfoot><tr><td class="sc1">Σ</td><td class="tl" colspan="3">${plural(tot, "trade", "trades")} · ${r.S.won} W / ${r.S.lost} L</td><td>${usd.format(r.S.staked)}</td>` +
+    `<td class="${r.S.net >= 0 ? "c-win" : "c-loss"}">${sMoney(r.S.net)}</td><td class="em">${usd.format(r.F)}</td><td colspan="3"></td></tr></tfoot>`;
+  $("tmLog").innerHTML = h;
+}
+function tmRenderStats() {
+  const r = TR, S = r.S, tot = S.won + S.lost;
+  $("tmRate").textContent = `Needs ${Math.round(r.k / r.n * 100)}% W/R`;
+  $("tmStats").innerHTML =
+    `<dt>Events won</dt><dd class="good">${S.won} · ${tot ? pct2(S.won / tot) : "–"}</dd>` +
+    `<dt>Events lost</dt><dd class="bad">${S.lost} · ${tot ? pct2(S.lost / tot) : "–"}</dd>` +
+    `<dt>Sessions <small>target hit · lost</small></dt><dd>${S.sWon} · ${S.sLost}</dd>` +
+    `<dt>Net return</dt><dd class="${S.net >= 0 ? "good" : "bad"}">${sMoney(S.net)}</dd>` +
+    `<dt>Peak balance</dt><dd>${usd.format(S.peak)}</dd>` +
+    `<dt>Lowest balance</dt><dd${S.low < r.stopLvl ? ' class="bad"' : ""}>${usd.format(S.low)}</dd>` +
+    (r.keep < 1 || S.aside > 0 ? `<dt>Set aside <small>new-high profit not kept in</small></dt><dd class="wd">${usd.format(S.aside)}</dd>` : "") +
+    `<dt class="em">Current balance</dt><dd class="em">${usd.format(r.F)}</dd>`;
+}
+function tmRenderDerived() {
+  const r = TR, c = r.c;
+  $("tmDerived").innerHTML =
+    `<dt>Required win rate</dt><dd>${Math.round(r.k / r.n * 100)}% W/R</dd>` +
+    `<dt>Capital final <small>after a won session</small></dt><dd>${usd.format(c.cap * (1 + r.gain))}</dd>` +
+    `<dt>Account gain <small>per session</small></dt><dd>${pct2(r.gain)}</dd>` +
+    `<dt>Win profit</dt><dd>${usd.format(c.cap * r.gain)}</dd>` +
+    `<dt>Stop loss <small>${pctTx(c.stop)} below ${usd.format(r.base)}</small></dt><dd${r.S.segLow < r.stopLvl ? ' class="bad"' : ""}>${usd.format(r.stopLvl)}</dd>`;
+}
+const tmTarget = () => (TM.cfg.follow && lastSt ? Math.round(lastSt.d.profit * 100) / 100 : TM.cfg.target);
+function tmRenderGoals() {
+  const r = TR, c = TM.cfg, st = lastSt, tgt = tmTarget(), winProfit = c.cap * r.gain;
+  const sessions = winProfit > 0 ? Math.round(tgt / winProfit) : 0;    // MROUND(target / win profit, 1)
+  $("tFollowTx").textContent = st ? `${usdC.format(P.goal)} plan, day ${st.d.i + 1}: ${usd.format(st.d.profit)}` : "—";
+  const ti = $("tTarget");
+  ti.disabled = c.follow;
+  if (c.follow) ti.value = tgt.toFixed(2);
+  $("tmGoalPill").textContent = plural(sessions, "session", "sessions");
+  const today = st ? Math.floor(st.now / DAY) : null;
+  let pl = 0, cnt = 0;
+  for (const row of r.rows) if (row.kind === "trade" && row.x.t != null && Math.floor(row.x.t / DAY) === today) { pl += row.ret; cnt++; }
+  $("tmGoals").innerHTML =
+    `<dt>Profit target <small>${c.follow ? "from the Growth Reactor" : "set here"}</small></dt><dd>${usd.format(tgt)}</dd>` +
+    `<dt>Win profit <small>per session at ${usd.format(c.cap)}</small></dt><dd>${usd.format(winProfit)}</dd>` +
+    `<dt class="em">Sessions required</dt><dd class="em">${sessions}</dd>` +
+    `<dt>Account growth <small>${pct2(r.gain)} × ${sessions}</small></dt><dd>${pct2(r.gain * sessions)}</dd>`;
+  const prog = tgt > 0 ? Math.max(0, Math.min(1, pl / tgt)) : 0;
+  $("tmGaugeFill").style.width = (prog * 100).toFixed(2) + "%";
+  $("tmGauge").setAttribute("aria-valuenow", (prog * 100).toFixed(1));
+  $("tmTodayPct").textContent = tgt > 0 ? `${Math.round(pl / tgt * 100)}%` : "–";
+  $("tmTodayTx").textContent = `Logged today: ${sMoney(pl)} from ${plural(cnt, "trade", "trades")}`;
+}
+function tmRender() {
+  tmRun();
+  tmRenderHero(); tmRenderMap(); tmRenderLog(); tmRenderStats(); tmRenderDerived(); tmRenderGoals();
+  $("chTmTx").textContent = TR.next ? `${usd.format(TR.F)} · next ${usd.format(TR.next.stake)}` : `${TR.stop === "lost" ? "Session lost" : "Session over"} · ${usd.format(TR.F)}`;
+  $("tmSample").hidden = TM.log.length > 0;
+  $("tmClear").disabled = !TM.log.length;
+  if (view === "trade") $("sub").textContent = tmSubTx();
+}
+let tmKey = "";
+function tmTick(st) {
+  $("tmUseBal").textContent = `Use reactor balance · ${usd.format(st.live)}`;
+  const key = `${ver}|${cur}|${st.di}|${Math.floor(st.now / DAY)}`;
+  if (TR && key !== tmKey) { tmKey = key; tmRenderGoals(); }
+}
+
+/* saving: this browser always, the viewer's account when available */
+let tmCloud = null, tmTimer = 0, tmBusy = false, tmAgain = false, tmEdited = false;
+function tmSetSync(s) { const n = $("tmSync"); n.dataset.s = s; n.textContent = SYNC_TX[s]; }
+function tmSave() {
+  try { localStorage.setItem(TM_KEY, JSON.stringify(TM)); } catch (e) {}
+  tmEdited = true;
+  if (tmCloud) { clearTimeout(tmTimer); tmTimer = setTimeout(tmPush, 700); }
+}
+async function tmPush() {
+  if (!tmCloud) return;
+  if (tmBusy) { tmAgain = true; return; }
+  tmBusy = true; tmSetSync("saving");
+  try {
+    await tmCloud.set({ tm: JSON.parse(JSON.stringify(TM)), v: 1, savedAt: Date.now() });
+    tmSetSync("saved");
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "invalid_argument" || code === "revoked" || code === "not_granted") { tmCloud = null; tmSetSync("local"); }
+    else tmSetSync("error");
+  }
+  tmBusy = false;
+  if (tmAgain) { tmAgain = false; tmPush(); }
+}
+async function tmInitCloud(db, uid) {
+  try {
+    const ref = db.doc("data/users/" + uid + "/trades");
+    let timer;
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => { timer = setTimeout(() => rej({ code: "timeout" }), 10000); })]);
+    clearTimeout(timer);
+    tmCloud = ref;
+    if (tmEdited) { tmPush(); return; }                    // the viewer already changed something here: keep it
+    const body = snap.exists ? snap.data() : null;
+    if (body && body.tm && typeof body.tm === "object") {
+      TM = tmClean(body.tm);
+      try { localStorage.setItem(TM_KEY, JSON.stringify(TM)); } catch (e) {}
+      tmFill(); calcFill(); tmRender(); calcRender(calcVals()); tmKey = "";
+      tmSetSync("saved");
+    } else tmSetSync("ready");
+  } catch (e) { tmCloud = null; tmSetSync("local"); }
+}
+
+/* logging trades */
+function tmCommit(toEnd) {
+  tmSave(); tmRender();
+  if (toEnd) { const w = $("tmLogWrap"); w.scrollTop = w.scrollHeight; }
+}
+function tmLog(res) {
+  if (!TR || !TR.next || TM.log.length >= TM_MAX) return;
+  TM.log.push({ r: res, t: nyNow().ms });
+  tmCommit(true);
+}
+$("tmWin").addEventListener("click", () => tmLog("W"));
+$("tmLoss").addEventListener("click", () => tmLog("L"));
+$("tmUndo").addEventListener("click", () => { if (TM.log.length) { TM.log.pop(); tmCommit(true); } });
+$("tmRestart").addEventListener("click", () => { TM.log.push({ r: "N", t: nyNow().ms, cap: TM.cfg.cap }); tmCommit(true); });
+$("tmLog").addEventListener("click", (e) => { const b = e.target.closest("button[data-wl]"); if (b) tmLog(b.dataset.wl); });
+$("tmLog").addEventListener("change", (e) => {
+  const s = e.target.closest("select.wlsel"); if (!s) return;
+  const i = +s.dataset.idx; if (!TM.log[i]) return;
+  if (s.value === "X") TM.log.splice(i, 1); else TM.log[i] = { ...TM.log[i], r: s.value === "W" ? "W" : "L" };
+  tmCommit(false);
+});
+let clearArm = 0;
+function disarmClear() { clearTimeout(clearArm); clearArm = 0; const b = $("tmClear"); b.textContent = "Clear log"; b.classList.remove("warn"); }
+$("tmClear").addEventListener("click", () => {
+  if (!clearArm) {
+    const b = $("tmClear"); b.textContent = "Tap again to clear"; b.classList.add("warn");
+    clearArm = setTimeout(disarmClear, 4000);
+    return;
+  }
+  disarmClear(); TM.log = []; tmCommit(false);
+});
+$("tmSample").addEventListener("click", () => { TM.log = TM_SAMPLE.map((r) => ({ r, t: null })); tmCommit(false); });
+
+/* settings */
+const TF = { cap: $("tCap"), pay: $("tPay"), n: $("tN"), k: $("tK"), stop: $("tStop"), low: $("tLow"), reset: $("tReset"), keep: $("tKeep") };
+function tmFill() {
+  const c = TM.cfg;
+  for (const key of ["cap", "pay", "n", "k", "stop", "keep"]) TF[key].value = c[key];
+  TF.low.value = c.low ? "on" : "off"; TF.reset.value = c.reset;
+  $("tTarget").value = c.target; $("tFollow").checked = c.follow;
+  for (const key in TF) TF[key].setAttribute("aria-invalid", "false");
+  $("tErr").textContent = "";
+}
+function tmRead() {
+  const v = { cap: parseFloat(TF.cap.value), pay: parseFloat(TF.pay.value), n: Number(TF.n.value), k: Number(TF.k.value), stop: parseFloat(TF.stop.value),
+    keep: parseFloat(TF.keep.value), low: TF.low.value === "on", reset: TF.reset.value === "high" ? "high" : "wins" };
+  const bad = {}; let msg = "";
+  const flag = (key, t) => { bad[key] = true; if (!msg) msg = t; };
+  if (!(v.cap > 0)) flag("cap", "Initial capital must be more than $0.");
+  if (!(v.pay > 0 && v.pay <= 1000)) flag("pay", "Payout must be more than 0% and at most 1000%.");
+  if (!(Number.isInteger(v.n) && v.n >= 2 && v.n <= 30)) flag("n", "Total trades must be a whole number from 2 to 30.");
+  if (!(Number.isInteger(v.k) && v.k >= 1 && v.k <= (bad.n ? 30 : v.n))) flag("k", "Win trades must be a whole number from 1 up to the total trades.");
+  if (!(v.stop >= 0 && v.stop <= 100)) flag("stop", "Stop loss must be between 0% and 100%.");
+  if (!(v.keep >= 0 && v.keep <= 100)) flag("keep", "The keep-in share must be between 0% and 100%.");
+  for (const key in TF) TF[key].setAttribute("aria-invalid", bad[key] ? "true" : "false");
+  $("tErr").textContent = msg;
+  return msg ? null : v;
+}
+$("tmParams").addEventListener("input", () => { const v = tmRead(); if (v) { TM.cfg = { ...TM.cfg, ...v }; tmCommit(false); } });
+$("tmParams").addEventListener("submit", (e) => e.preventDefault());
+$("tmReset").addEventListener("click", () => {
+  const d = TM_DEF;
+  TM.cfg = { ...TM.cfg, cap: d.cap, n: d.n, k: d.k, pay: d.pay, stop: d.stop, keep: d.keep, reset: d.reset, low: d.low };
+  tmFill(); tmCommit(false);
+});
+$("tmUseBal").addEventListener("click", () => {
+  if (!lastSt) return;
+  const b = Math.round(lastSt.live * 100) / 100; if (!(b > 0)) return;
+  TF.cap.value = b;
+  const v = tmRead(); if (v) { TM.cfg = { ...TM.cfg, ...v }; tmCommit(false); }
+});
+$("tTarget").addEventListener("input", () => {
+  const ti = $("tTarget"), v = parseFloat(ti.value), ok = v >= 0;
+  ti.setAttribute("aria-invalid", ok ? "false" : "true");
+  if (ok) { TM.cfg = { ...TM.cfg, target: v }; tmSave(); tmRenderGoals(); }
+});
+$("tFollow").addEventListener("change", () => {
+  TM.cfg = { ...TM.cfg, follow: $("tFollow").checked };
+  if (!TM.cfg.follow) $("tTarget").value = TM.cfg.target;
+  tmSave(); tmRenderGoals();
+});
+
+/* calculators: the smaller tools on MAIN PAGE (recovery ladder, % change, payout check) */
+const CALCS = { rec: [$("cRec"), $("pnRec")], pct: [$("cPct"), $("pnPct")], pay: [$("cPay"), $("pnPay")] };
+let calcTab = "rec";
+try { const t = localStorage.getItem(CALC_KEY); if (t === "rec" || t === "pct" || t === "pay") calcTab = t; } catch (e) {}
+function showCalc(t) {
+  calcTab = t;
+  try { localStorage.setItem(CALC_KEY, t); } catch (e) {}
+  for (const k in CALCS) { const [b, p] = CALCS[k]; b.setAttribute("aria-pressed", String(k === t)); p.hidden = k !== t; }
+}
+for (const k in CALCS) CALCS[k][0].addEventListener("click", () => showCalc(k));
+const CF = { sc: $("rcSC"), tc: $("rcTC"), rpay: $("rcPay"), steps: $("rcSteps"), from: $("pcFrom"), to: $("pcTo"), amt: $("poAmt"), ppay: $("poPay") };
+function calcFill() {
+  const c = TM.cfg;
+  CF.sc.value = c.rc.sc; CF.tc.value = c.rc.tc; CF.rpay.value = c.rc.pay; CF.steps.value = c.rc.steps;
+  CF.from.value = c.pc.from; CF.to.value = c.pc.to; CF.amt.value = c.po.amt; CF.ppay.value = c.po.pay;
+}
+function calcVals() { const o = {}; for (const k in CF) o[k] = parseFloat(CF[k].value); return o; }
+function calcRender(v) {
+  // recovery ladder: each stake wins back every earlier stake plus the target profit
+  const p = v.rpay / 100, tgt = v.tc - v.sc, steps = Math.max(1, Math.min(12, Math.floor(v.steps) || 0));
+  if (v.sc > 0 && p > 0 && tgt > 0 && v.steps >= 1) {
+    let used = 0, rows = "";
+    for (let i = 1; i <= steps; i++) {
+      const s = (used + tgt) / p, prev = used; used += s;
+      const leftAfter = v.sc - used;
+      rows += `<tr${used > v.sc ? ' class="over"' : ""}><td class="sc1">${i}</td><td class="em">${usd.format(s)}</td><td>${pct2(s / v.sc)}</td><td>${usd.format(s * p)}</td>` +
+        `<td class="c-win">${sMoney(s * p - prev)}</td><td>${usd.format(used)}</td><td${leftAfter < 0 ? ' class="c-loss"' : ""}>${leftAfter < 0 ? "−" : ""}${usd.format(Math.abs(leftAfter))}</td></tr>`;
+    }
+    $("rcTbl").innerHTML = `<thead><tr><th class="sc1">Step</th><th>Stake</th><th>% of capital</th><th>Paid if it wins</th><th>Net if it wins</th><th>Staked so far</th><th>Capital left if it loses</th></tr></thead><tbody>${rows}</tbody>`;
+    const left = v.sc - used;
+    $("rcSum").innerHTML = kvH("Target profit", usd.format(tgt), `${pct2(tgt / v.sc)} of capital`) +
+      kvH("First stake", usd.format(tgt / p), `${pct2(tgt / p / v.sc)} of capital`) +
+      kvH(`All ${steps} lose`, usd.format(used), "total staked", used > v.sc ? "bad" : "") +
+      kvH("Capital left", `${left < 0 ? "−" : ""}${usd.format(Math.abs(left))}`, left < 0 ? "short of the capital" : "after every step loses", left < 0 ? "bad" : "");
+  } else {
+    $("rcTbl").innerHTML = "";
+    $("rcSum").innerHTML = `<p class="fine">Enter a session capital, a higher target capital, a payout above 0% and at least 1 step.</p>`;
+  }
+  // % change
+  if (isFinite(v.from) && isFinite(v.to) && v.from !== 0) {
+    const d = v.to - v.from;
+    $("pcOut").innerHTML = kvH("Change", sMoney(d), null, d > 0 ? "good" : d < 0 ? "bad" : "") + kvH("Change in %", sPct(d / Math.abs(v.from)), null, d > 0 ? "good" : d < 0 ? "bad" : "");
+  } else $("pcOut").innerHTML = `<p class="fine">Enter both amounts; the starting amount can't be $0.</p>`;
+  // payout check
+  if (isFinite(v.amt) && isFinite(v.ppay)) {
+    const prof = v.amt * v.ppay / 100;
+    $("poOut").innerHTML = kvH("Profit if it wins", usd.format(prof)) + kvH("Total back", usd.format(v.amt + prof), "trade amount + profit");
+  } else $("poOut").innerHTML = `<p class="fine">Enter a trade amount and a payout.</p>`;
+}
+$("tmCalc").addEventListener("input", () => {
+  const v = calcVals(), c = TM.cfg, fin = (x, d) => (isFinite(x) ? x : d);
+  TM.cfg = { ...c,
+    rc: { sc: fin(v.sc, c.rc.sc), tc: fin(v.tc, c.rc.tc), pay: fin(v.rpay, c.rc.pay), steps: v.steps >= 1 ? Math.min(12, Math.floor(v.steps)) : c.rc.steps },
+    pc: { from: fin(v.from, c.pc.from), to: fin(v.to, c.pc.to) },
+    po: { amt: fin(v.amt, c.po.amt), pay: fin(v.ppay, c.po.pay) } };
+  tmSave(); calcRender(v);
+});
+function tmInit() {
+  tmFill(); calcFill(); showCalc(calcTab);
+  tmRender(); calcRender(calcVals());
+}
+
 /* ---------- loop ---------- */
 let tzName = "ET", lastKey = "", lastChart = 0;
 function refresh() {
@@ -1602,14 +2398,18 @@ function tick() {
   if (ck !== lastKey || n.ms - lastChart > 30000) { lastKey = ck; lastChart = n.ms; drawChart(st); }
   const key = ver + "|" + st.phase + "|" + st.di + "|" + Math.floor(n.ms / HOUR);
   if (key !== sheetKey) { sheetKey = key; renderSheet(); }
+  tmTick(st);
 }
 
 fillForm();
 buildAnalog();
 build(); buildDays(); buildDaySelect();
 renderStatic();
+renderSwitch();
+tmInit();
 tick();
 showTab(sheetTab);
+showView(view);
 setInterval(tick, 1000);
 requestAnimationFrame(frame);
 let rz = 0;
