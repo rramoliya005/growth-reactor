@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Oxanium:wght@500;700;800&display=swap">
 <style>
 /* Layout: HUD console with a side rail. Side: analog + digital New York clock with seconds and a shift countdown (sticky on wide screens, a card above the page on narrow ones).
-   Main: header with the PLAN SWITCH ($500 → $50K | $1,000 → $50K) → status chips + Day/Night switch → spreadsheet → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
-   Both plans live in this one page, both compounding every shift hour (4 PM – 12 AM) to $50,000 by 11:59 PM on Dec 31. The switch flips every panel to the other plan; each plan keeps its own settings and saves.
+   Main: header → status chips + Day/Night switch → spreadsheet → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
+   One plan: $500, growing every shift hour (4 PM – 12 AM) to $20,000 by 11:59 PM on Dec 31, with $100 taken out at the end of every day.
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
   --void:#05070e;
@@ -556,14 +556,7 @@ body.v-clock .side{display:none}
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $500 → $50,000 · 3.723% an hour, compounded every shift hour = 33.97% a day · 126 shift hours, 4 PM – 12 AM each day, from Wed, Dec 16 · 6:00 PM to Thu, Dec 31 · 11:59 PM · reinvest 100% / withdraw 0%</p>
-      </div>
-    </div>
-    <div class="plan-switch">
-      <span class="ps-k" id="psK">Plan</span>
-      <div class="ps-opts" role="group" aria-labelledby="psK">
-        <button type="button" class="ps-btn" data-plan="k500" aria-pressed="true"><b>$500 → $50K</b><small>3.723% an hour</small></button>
-        <button type="button" class="ps-btn" data-plan="k1000" aria-pressed="false"><b>$1,000 → $50K</b><small>3.154% an hour</small></button>
+        <p class="sub" id="sub">Projection · $500 → $20,000 · 3.766% an hour, compounded every shift hour = 34.41% a day · 126 shift hours, 4 PM – 12 AM each day, from Wed, Dec 16 · 6:00 PM to Thu, Dec 31 · 11:59 PM · $100 taken out at the end of every day</p>
       </div>
     </div>
   </header>
@@ -586,7 +579,7 @@ body.v-clock .side{display:none}
     <span class="chip"><em>Day</em><b id="chDay">01 / 32</b></span>
     <span class="chip"><em>Shift</em><b id="chShift">4 PM – 12 AM</b></span>
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-    <span class="chip"><em>Target</em><b id="chRate">3.723%/hr · 33.97%/day</b></span>
+    <span class="chip"><em>Target</em><b id="chRate">3.766%/hr · 34.41%/day</b></span>
     <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <button type="button" class="chip link" id="chTm" title="Open the Trade Manager"><em>Trade manager</em><b id="chTmTx">—</b></button>
   </div>
@@ -604,7 +597,7 @@ body.v-clock .side{display:none}
       </div>
     </div>
 
-    <p class="split" id="splitLine"><span>Formula ·</span> <b>($50,000 ÷ $500)^(1 ÷ 126) − 1 = 3.7225%</b> <span>an hour</span></p>
+    <p class="split" id="splitLine"><span>Formula ·</span> <b>Each day: balance × (1 + 3.766%)^hours − $100</b> <span>· $20,016.59 left by Thu, Dec 31 · 11:59 PM after $1,600 taken out</span></p>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
       <div class="tbl-wrap" id="wrapDays"><table class="grid" id="tblDays"></table></div>
@@ -669,7 +662,7 @@ body.v-clock .side{display:none}
       </div>
 
       <div class="panel goal">
-        <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$50,000</span></div>
+        <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$20,000</span></div>
         <div class="gauge" role="progressbar" aria-label="Progress to goal" aria-valuemin="0" aria-valuemax="100" id="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
         <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$99,900.00 to go</span></div>
         <div class="eta">
@@ -710,12 +703,13 @@ body.v-clock .side{display:none}
     </div>
 
     <form class="panel" id="params" novalidate>
-      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$500 → $50K</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
+      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$500 → $20K</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
       <div class="fields">
         <label for="pBal">Starting balance ($)<input id="pBal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pGoal">Goal ($)<input id="pGoal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pHourly">Hourly rate, compounded (%)<input id="pHourly" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label for="pWd">Withdraw share (%)<input id="pWd" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+        <label for="pWd">Withdraw share of profit (%)<input id="pWd" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+        <label for="pWdAmt">Withdraw each day ($)<input id="pWdAmt" type="number" min="0" step="any" inputmode="decimal"></label>
         <label for="pDef">Default start time<select id="pDef"></select></label>
         <label for="pLen">Hours per shift<input id="pLen" type="number" min="1" max="24" step="1" inputmode="numeric"></label>
         <label for="pStart">First shift on<input id="pStart" type="date"></label>
@@ -723,11 +717,11 @@ body.v-clock .side{display:none}
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">3.723% an hour, compounded.</p>
+      <p class="fine" id="pDerived">3.766% an hour, compounded, less $100 a day.</p>
       <div class="cust"><button type="button" class="ghost" id="solve">Solve rate for the goal</button><span id="solveTx"></span></div>
       <div class="cust"><span id="custTx">Every day starts at the default time. Pick a different time for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Every shift hour the balance grows by the hourly rate on top of itself (compound interest, every hour), so each hour earns a little more than the one before. The payout happens when the shift ends. In rest hours the balance holds still. Nothing runs past 11:59 PM on the last date. On the first date, a shift already under way when the money goes in counts only from that time. If a day starts before the previous shift has ended, it starts when that shift ends. Times are New York.</p>
-      <p class="fine">These settings belong to the plan picked at the top. Each plan keeps its own, and Reset only resets that plan.</p>
+      <p class="fine">The daily withdrawal comes out when each day's shift ends, so on Dec 31 the last $100 leaves at midnight and the goal still counts what's left after it. Reset puts back $500 → $20,000 with $100 a day, 4 PM – 12 AM, from 6 PM on Dec 16.</p>
       <p class="sync" id="sync" data-s="local">Saved in this browser.</p>
     </form>
   </section>
@@ -791,7 +785,7 @@ body.v-clock .side{display:none}
         <label for="tKeep">Keep in new-high profit (%)<input id="tKeep" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
       </div>
       <p class="err" id="tErr" role="alert"></p>
-      <div class="cust"><button type="button" class="ghost" id="tmUseBal">Use reactor balance</button><span>Sets initial capital to the Growth Reactor's projected balance right now, for the plan picked at the top.</span></div>
+      <div class="cust"><button type="button" class="ghost" id="tmUseBal">Use reactor balance</button><span>Sets initial capital to the Growth Reactor's projected balance right now.</span></div>
       <div class="ledger sub-ledger"><dl id="tmDerived"></dl></div>
       <p class="fine">Same math as the workbook's algo sheet. Each stake is sized so the session ends at the same capital whichever trades win, as long as the win trades come in before the losses run out. The last two settings are the algo sheet's hidden switches; leave them as they are to match the workbook.</p>
       <p class="sync" id="tmSync" data-s="local">Saved in this browser.</p>
@@ -923,7 +917,7 @@ body.v-clock .side{display:none}
   </section>
   </div>
 
-  <footer>Projection only: the Growth Reactor calculates every figure from its parameters, and the Trade Manager works out stakes from the results you log. Nothing is read from a broker or any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. Two plans share the Growth Reactor, $500 and $1,000, both to $50,000 by 11:59 PM on Dec 31; the Plan switch at the top flips between them.</footer>
+  <footer>Projection only: the Growth Reactor calculates every figure from its parameters, and the Trade Manager works out stakes from the results you log. Nothing is read from a broker or any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. The Growth Reactor runs one plan: $500 to $20,000 by 11:59 PM on Dec 31, growing every hour from 4 PM to 12 AM, with $100 taken out every day.</footer>
   </main>
 </div>
 
@@ -946,24 +940,16 @@ const PLAN_KEY = "growth-reactor-ledger:plan", TAB_KEY = "growth-reactor-ledger:
 function readOld(v) {
   try { const o = JSON.parse(localStorage.getItem(LS + v) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
 }
-// Two plans, both to $50,000 by 11:59 PM on Thu, Dec 31 (New York), compounding every hour of the
-// 4 PM – 12 AM shift only. The money goes in Wed, Dec 16 at 6 PM, so day 1 has 6 hours (6 PM – 12 AM),
-// then Dec 17 – 31 have 8 hours each: 6 + 15 × 8 = 126 hours.
-// Hourly rate = (goal ÷ start)^(1 ÷ hours) − 1, rounded up to 0.001% so the goal lands in the last hour:
-//   $500   → (50,000 ÷ 500)^(1/126) − 1   = 3.7225% → 3.723% an hour (33.97% a day)
-//   $1,000 → (50,000 ÷ 1,000)^(1/126) − 1 = 3.1535% → 3.154% an hour (28.20% a day)
-// (new save keys, so a browser that saved an earlier around-the-clock version starts fresh)
+// One plan: $500 to $20,000 by 11:59 PM on Thu, Dec 31 (New York), compounding every hour of the 4 PM – 12 AM
+// shift only, with $100 taken out at the end of every day's shift (16 days, $1,600 in all).
+// The money goes in Wed, Dec 16 at 6 PM, so day 1 has 6 hours, then Dec 17 – 31 have 8 hours each: 126 hours.
+// Each day: close = open × (1 + rate)^hours − $100. The lowest rate (to 0.001%) that still leaves $20,000
+// after the last $100 is 3.766% an hour: $20,016.59 at midnight. (With no withdrawals it would be 2.971%.)
 const PLANS = {
   k500: {
-    DEF: { bal: 500, goal: 50000, hourly: 3.723, wd: 0, defStart: 16, len: 8, start: "2026-12-16", from: 18, end: "2026-12-31", starts: {} },
-    key: LS + "v30", doc: "plan-500-50k-shift", v: 1,
-    load() { return readOld("v30"); },
-    fromCloud(b) { return b.v === 1 ? b.params : null; }
-  },
-  k1000: {
-    DEF: { bal: 1000, goal: 50000, hourly: 3.154, wd: 0, defStart: 16, len: 8, start: "2026-12-16", from: 18, end: "2026-12-31", starts: {} },
-    key: LS + "v31", doc: "plan-1000-50k-shift", v: 1,
-    load() { return readOld("v31"); },
+    DEF: { bal: 500, goal: 20000, hourly: 3.766, wd: 0, wdAmt: 100, defStart: 16, len: 8, start: "2026-12-16", from: 18, end: "2026-12-31", starts: {} },
+    key: LS + "v34", doc: "plan-500-20k-100day", v: 1,
+    load() { return readOld("v34"); },
     fromCloud(b) { return b.v === 1 ? b.params : null; }
   }
 };
@@ -978,6 +964,7 @@ function clean(src, id) {
   if (num(src.goal) > 0) o.goal = num(src.goal);
   if (num(src.hourly) > 0 && num(src.hourly) <= 100) o.hourly = num(src.hourly);
   if (num(src.wd) >= 0 && num(src.wd) <= 100) o.wd = num(src.wd);
+  if (num(src.wdAmt) >= 0 && num(src.wdAmt) <= 1e9) o.wdAmt = num(src.wdAmt);
   const ds = Math.floor(num(src.defStart)); if (ds >= 0 && ds <= 23) o.defStart = ds;
   const ln = Math.floor(num(src.len)); if (ln >= 1 && ln <= 24) o.len = ln;
   const fr = Math.floor(num(src.from)); if (fr >= 0 && fr <= 23) o.from = fr;
@@ -1156,10 +1143,10 @@ function nyNow() {
 // Day i: a shift on date i starting at that day's chosen hour (or when the previous shift ends, if later),
 // L hours long, cut off at 11:59 PM on the last date (and on the first date, counted from when the money goes in). Every shift hour the balance grows by the hourly rate on
 // top of itself, so after k hours it is open × (1 + rate)^k. When the shift ends, the withdraw share of the
-// shift's profit is paid out and the rest becomes the next day's opening balance.
+// shift's profit plus the flat daily amount is paid out, and the rest becomes the next day's opening balance.
 let M, ver = 0;
 function model(p) {
-  const h = p.hourly / 100, q = p.wd / 100, L = p.len;
+  const h = p.hourly / 100, q = p.wd / 100, amt = p.wdAmt || 0, L = p.len;
   const s = parseDate(p.start), e = parseDate(p.end), stop = e + DAY;       // deadline: midnight after the last date
   const inAt = s + (p.from || 0) * HOUR;                                   // when the money goes in
   let D = Math.round((e - s) / DAY) + 1;
@@ -1175,7 +1162,8 @@ function model(p) {
     // the money goes in at p.from on the first date: a shift already under way then counts only from that hour
     const late = i === 0 && inAt > base && end - inAt >= HOUR, t = late ? inAt : base;
     const n = Math.round((end - t) / HOUR);
-    const profit = open * (Math.pow(1 + h, n) - 1), w = profit * q, re = profit - w, close = open + re;
+    // at the shift's end: the withdraw share of the profit plus the flat daily amount comes out (never more than is there)
+    const profit = open * (Math.pow(1 + h, n) - 1), w = Math.min(open + profit, profit * q + amt), re = profit - w, close = open + re;
     days.push({ i, date, key, want, custom, pushed: base > tw, late, t, n, e: end, open, profit, w, r: re, close });
     open = close; prevEnd = end; hours += n;
   }
@@ -1199,9 +1187,9 @@ function build() { M = model(P); ver++; }
 const balK = (d, k) => d.open * Math.pow(1 + M.h, k);
 // the formula: hourly rate that turns the start into the goal over every shift hour (no withdrawals)
 const exactRate = (p, hours) => (Math.pow(p.goal / p.bal, 1 / hours) - 1) * 100;
-// lowest hourly % (to 0.001%) that reaches the goal by the deadline, withdrawals included; null if none up to 100%
+// lowest hourly % (to 0.001%) that still leaves the goal at the deadline after every withdrawal; null if none up to 100%
 function solveRate(p) {
-  const ok = (h) => !!model({ ...p, hourly: h }).goal;
+  const ok = (h) => { const m = model({ ...p, hourly: h }); return m.days[m.D - 1].close >= p.goal; };
   if (!ok(100)) return null;
   let lo = 0, hi = 100;
   for (let n = 0; n < 60; n++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }
@@ -1210,6 +1198,11 @@ function solveRate(p) {
   return r;
 }
 const deadTx = () => `${fDay.format(M.stop - 60000)} · ${fT.format(M.stop - 60000)}`;
+// day-level withdrawal labels
+const wdL = () => P.wdAmt ? (P.wd ? `Withdraw ${pctTx(P.wd)} + ${gFmt(P.wdAmt)}` : `Withdraw ${gFmt(P.wdAmt)}`) : `Withdraw ${pctTx(P.wd)}`;
+const reL = () => P.wdAmt ? "Kept in" : `Reinvest ${pctTx(100 - P.wd)}`;
+const gainPct = (d) => (d.open > 0 ? d.profit / d.open * 100 : 0);
+const hasOut = () => !!(P.wd || P.wdAmt);
 const shiftTx = (d) => `${fH.format(d.t)} – ${fH.format(d.e)}${d.n === 24 ? " (24 hrs)" : ""}`;
 function idxAt(ms) {            // last day whose shift has started by ms, or -1
   let lo = 0, hi = M.D - 1, ans = -1;
@@ -1543,14 +1536,14 @@ function renderLedger(st) {
   $("lgStepLabel").innerHTML = st.phase === "live" ? `At ${fT.format(d.t + st.j * HOUR)} <small>last full hour</small>` :
     st.phase === "done" ? `At ${fT.format(d.e)} <small>end of shift</small>` : "At start <small>shift not started</small>";
   $("lgStep").textContent = usd.format(st.stepped);
-  $("lgProfitLabel").innerHTML = `Target +${pc2(d.profit / d.open * 100)} <small>${d.n} hours compounded</small>`;
+  $("lgProfitLabel").innerHTML = `Target +${pc2(gainPct(d))} <small>${d.n} hours compounded</small>`;
   $("lgProfit").textContent = usd.format(d.profit);
   const hk = st.phase === "live" ? st.j + 1 : st.phase === "done" ? d.n : 1;
   $("lgPerLabel").innerHTML = `Hour ${hk} <small>${pct3(P.hourly)} of ${usd.format(balK(d, hk - 1))}</small>`;
   $("lgPer").textContent = "+" + usd.format(balK(d, hk) - balK(d, hk - 1));
-  $("lgReLabel").textContent = `Reinvest ${pctTx(100 - P.wd)}`;
+  $("lgReLabel").textContent = reL();
   $("lgRe").textContent = usd.format(d.r);
-  $("lgWdLabel").innerHTML = `Withdraw ${pctTx(P.wd)} <small>paid at ${fT.format(d.e)}</small>`;
+  $("lgWdLabel").innerHTML = `${wdL()} <small>paid at ${fT.format(d.e)}</small>`;
   $("lgWd").textContent = usd.format(d.w);
   $("lgCloseLabel").textContent = `Close at ${fT.format(d.e)}`;
   $("lgClose").textContent = usd.format(d.close);
@@ -1559,9 +1552,15 @@ function renderLedger(st) {
 }
 function renderSplit(st) {
   const d = st.d;
-  $("splitLine").innerHTML = `<span>Formula ·</span> <b>(${gFmt(P.goal)} ÷ ${gFmt(P.bal)})^(1 ÷ ${M.hours}) − 1 = ${exactRate(P, M.hours).toFixed(4)}%</b> ` +
-    `<span>an hour${P.wd ? " before withdrawals" : ""} · using</span> <b>${pct3(P.hourly)}</b> <span>· ${M.hours} hours to ${deadTx()}</span><br>` +
+  const fin = M.days[M.D - 1].close, out = M.days.reduce((a, x) => a + x.w, 0), need = solveRate(P);
+  const ok = fin >= P.goal, needTx = need === null ? "no rate up to 100% gets there" : `the lowest rate that gets there is ${pct3(need)} an hour`;
+  $("splitLine").innerHTML = (hasOut() ?
+    `<span>Formula · each day:</span> <b>balance × (1 + ${pct3(P.hourly)})^hours − ${P.wdAmt ? gFmt(P.wdAmt) : pctTx(P.wd) + " of profit"}${P.wdAmt && P.wd ? ` − ${pctTx(P.wd)} of profit` : ""}</b> ` +
+    `<span>· ${usd.format(fin)} left at ${deadTx()} after ${usd.format(out)} taken out · ${ok ? "reaches" : "short of"} ${gFmt(P.goal)}; ${needTx}</span><br>` :
+    `<span>Formula ·</span> <b>${gFmt(P.bal)} × (1 + ${pct3(P.hourly)})^${M.hours} = ${usd.format(fin)}</b> ` +
+    `<span>by ${deadTx()} · ${ok ? "reaches" : "short of"} ${gFmt(P.goal)}, which needs (${gFmt(P.goal)} ÷ ${gFmt(P.bal)})^(1 ÷ ${M.hours}) − 1 = ${exactRate(P, M.hours).toFixed(4)}% an hour</span><br>`) +
     `<span>Day ${d.i + 1} ·</span> <b>${usd.format(d.open)} × ${(1 + M.h).toFixed(5)}^${d.n} = ${usd.format(d.open + d.profit)}</b> ` +
+    (d.w > 0 ? `<span>− ${usd.format(d.w)} out at ${fT.format(d.e)} =</span> <b>${usd.format(d.close)}</b> ` : "") +
     `<span>· first hour +${usd.format(d.open * M.h)} · last hour +${usd.format(balK(d, d.n) - balK(d, d.n - 1))} · ${fDay.format(d.date)} ${shiftTx(d)}</span>`;
 }
 function renderGoal(st) {
@@ -1576,7 +1575,8 @@ function renderGoal(st) {
     $("goalTo").textContent = `${usd.format(Math.max(0, P.goal - st.live))} to go`;
     $("goalEtaK").textContent = "Not reached within these dates";
     $("goalEta").textContent = `Short by ${usd0.format(P.goal - last.close)}`;
-    $("goalWhich").textContent = `Projected close on ${fDay.format(last.e)}, ${fT.format(last.e)}: ${usd.format(last.close)}`;
+    const le = last.e % DAY === 0 ? last.e - 60000 : last.e;
+    $("goalWhich").textContent = `Projected balance at ${fDay.format(le)}, ${fT.format(le)}: ${usd.format(last.close)}`;
     cd.hidden = true;
     return;
   }
@@ -1645,8 +1645,8 @@ function renderDays(st) {
     `<div class="kv"><span>Opening</span><b>${usd.format(d.open)}</b></div>` +
     `<div class="kv"><span>Target · ${d.n} hrs</span><b>${usd.format(d.profit)}</b></div>` +
     `<div class="kv"><span>First hour</span><b>+${usd.format(d.open * M.h)}</b></div>` +
-    `<div class="kv"><span>Reinvest ${pctTx(100 - P.wd)}</span><b>${usd.format(d.r)}</b></div>` +
-    `<div class="kv"><span>Withdraw ${pctTx(P.wd)}</span><b>${usd.format(d.w)}</b></div>` +
+    `<div class="kv"><span>${reL()}</span><b>${usd.format(d.r)}</b></div>` +
+    `<div class="kv"><span>${wdL()}</span><b>${usd.format(d.w)}</b></div>` +
     `<div class="kv"><span>Close</span><b>${usd.format(d.close)}</b></div>` +
     `</div>`;
 }
@@ -1736,13 +1736,13 @@ function drawChart(st) {
 }
 
 /* ---------- parameters ---------- */
-const F = { bal: $("pBal"), goal: $("pGoal"), hourly: $("pHourly"), wd: $("pWd"), defStart: $("pDef"), len: $("pLen"), start: $("pStart"), from: $("pFrom"), end: $("pEnd") };
+const F = { bal: $("pBal"), goal: $("pGoal"), hourly: $("pHourly"), wd: $("pWd"), wdAmt: $("pWdAmt"), defStart: $("pDef"), len: $("pLen"), start: $("pStart"), from: $("pFrom"), end: $("pEnd") };
 F.defStart.innerHTML = optsHtml(-1);
 F.from.innerHTML = optsHtml(-1);
-const subTx = () => `Projection · ${usd0.format(P.bal)} → ${gFmt(P.goal)} · ${pct3(P.hourly)} an hour, compounded every shift hour = ${pc2(shiftPct(P))} ${perTx(P)} · ${M.hours} shift hours${P.len < 24 ? `, ${hourTx(P.defStart)} – ${hourTx(P.defStart + P.len)} each day` : ""}, from ${fDay.format(M.t0)} · ${fT.format(M.t0)} to ${deadTx()} · reinvest ${pctTx(100 - P.wd)} / withdraw ${pctTx(P.wd)}`;
+const subTx = () => `Projection · ${usd0.format(P.bal)} → ${gFmt(P.goal)} · ${pct3(P.hourly)} an hour, compounded every shift hour = ${pc2(shiftPct(P))} ${perTx(P)} · ${M.hours} shift hours${P.len < 24 ? `, ${hourTx(P.defStart)} – ${hourTx(P.defStart + P.len)} each day` : ""}, from ${fDay.format(M.t0)} · ${fT.format(M.t0)} to ${deadTx()} · ${P.wdAmt ? `${gFmt(P.wdAmt)} taken out at the end of every day${P.wd ? ` plus ${pctTx(P.wd)} of each day's profit` : ""}` : `reinvest ${pctTx(100 - P.wd)} / withdraw ${pctTx(P.wd)}`}`;
 function fillForm() { for (const k in F) F[k].value = P[k]; }
 function readForm() {
-  const v = { bal: parseFloat(F.bal.value), goal: parseFloat(F.goal.value), hourly: parseFloat(F.hourly.value), wd: parseFloat(F.wd.value),
+  const v = { bal: parseFloat(F.bal.value), goal: parseFloat(F.goal.value), hourly: parseFloat(F.hourly.value), wd: parseFloat(F.wd.value), wdAmt: F.wdAmt.value === "" ? 0 : parseFloat(F.wdAmt.value),
     defStart: parseInt(F.defStart.value, 10), len: Number(F.len.value), start: F.start.value, from: parseInt(F.from.value, 10), end: F.end.value };
   const bad = {}; let msg = "";
   const flag = (k, t) => { bad[k] = true; if (!msg) msg = t; };
@@ -1750,6 +1750,7 @@ function readForm() {
   if (!(v.goal > 0)) flag("goal", "Goal must be more than $0.");
   if (!(v.hourly > 0 && v.hourly <= 100)) flag("hourly", "Hourly rate must be more than 0% and at most 100%.");
   if (!(v.wd >= 0 && v.wd <= 100)) flag("wd", "Withdraw share must be between 0% and 100%.");
+  if (!(v.wdAmt >= 0)) flag("wdAmt", "The daily withdrawal can't be below $0.");
   if (!(v.defStart >= 0 && v.defStart <= 23)) flag("defStart", "Pick a default start time.");
   if (!(Number.isInteger(v.len) && v.len >= 1 && v.len <= 24)) flag("len", "Hours per shift must be a whole number from 1 to 24.");
   const s = parseDate(v.start), e = parseDate(v.end);
@@ -1770,13 +1771,14 @@ function renderStatic() {
   $("daysNote").textContent = `All 24 hours of each date, New York time. Each day's ${M.L}-hour shift starts at the time in the Start column, and nothing runs past ${deadTx()}. Every shift hour the balance grows ${pct3(P.hourly)} on top of itself; hours outside the shift hold it. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.`;
   $("planNote").textContent = `Each day's shift ends ${M.L} hours after it starts (the last one at ${deadTx()}), and the withdraw share of that shift's profit is paid out then. The rest stays in and keeps compounding. Tap a day to see its hours.`;
   $("pDerived").textContent = `After k hours the balance is opening × (1 + ${pct3(P.hourly)})^k. There are ${M.hours} shift hours from ${fDay.format(M.t0)} · ${fT.format(M.t0)} to ${deadTx()}.` +
-    (P.wd ? "" : ` Rate needed = (${gFmt(P.goal)} ÷ ${gFmt(P.bal)})^(1 ÷ ${M.hours}) − 1 = ${exactRate(P, M.hours).toFixed(4)}% an hour.`) +
+    (hasOut() ? ` At the end of each day's shift ${P.wdAmt ? gFmt(P.wdAmt) : ""}${P.wdAmt && P.wd ? " plus " : ""}${P.wd ? pctTx(P.wd) + " of that day's profit" : ""} comes out, ${usd.format(M.days.reduce((a, x) => a + x.w, 0))} in all.` :
+      ` Rate needed = (${gFmt(P.goal)} ÷ ${gFmt(P.bal)})^(1 ÷ ${M.hours}) − 1 = ${exactRate(P, M.hours).toFixed(4)}% an hour.`) +
     ` First hour: +${usd.format(P.bal * M.h)}.`;
   const need = solveRate(P), same = need !== null && Math.abs(need - P.hourly) < 1e-9;
   $("solve").disabled = need === null || same;
   $("solveTx").textContent = need === null ? "Even 100% an hour doesn't reach the goal in these dates." :
-    same ? "This is the lowest rate (to 0.001%) that reaches the goal by the deadline." :
-    `Lowest rate (to 0.001%) that reaches the goal by ${deadTx()}: ${pct3(need)} an hour.`;
+    same ? `This is the lowest rate (to 0.001%) that still leaves ${gFmt(P.goal)} at the deadline${hasOut() ? " after every withdrawal" : ""}.` :
+    `Lowest rate (to 0.001%) that still leaves ${gFmt(P.goal)} at ${deadTx()}${hasOut() ? " after every withdrawal" : ""}: ${pct3(need)} an hour.`;
   const n = M.days.filter((d) => d.custom).length, moved = M.days.filter((d) => d.pushed).length;
   $("custTx").textContent = (n ? `${n} of ${M.D} days have their own start time; the rest start at ${hourTx(P.defStart)}.` :
     `Every day starts at ${hourTx(P.defStart)}. Pick a different time for any day in the spreadsheet, the shift ledger or the day map.`) +
@@ -1828,7 +1830,7 @@ function renderDaysTable(st) {
   let tp = 0, tw = 0, tr = 0;
   let h = `<thead><tr><th class="sc1">Day</th><th class="sc2">Date</th><th class="stc">Start</th><th>Opening</th>`;
   for (let c = 0; c < 24; c++) h += `<th>${hourTx(c)}<small>to ${hourTx(c + 1)}</small></th>`;
-  h += `<th>Target<small>compounded</small></th><th>First hour<small>${pct3(P.hourly)}</small></th><th>Withdraw ${pctTx(P.wd)}</th><th>Reinvest ${pctTx(100 - P.wd)}</th>` +
+  h += `<th>Target<small>compounded</small></th><th>First hour<small>${pct3(P.hourly)}</small></th><th>${wdL()}</th><th>${reL()}</th>` +
     `<th>Close</th><th>Payout at</th><th>Hrs done</th><th>Progress</th></tr></thead><tbody>`;
   for (let r = 0; r < M.R; r++) {
     const date = M.s + r * DAY, d = r < M.D ? M.days[r] : null;
@@ -1888,10 +1890,10 @@ function renderHours(st) {
         `<label class="startpick"><span>Start this day at</span>${startSelect(d)}</label>` +
         `<div class="kvs">` +
         `<div class="kv"><span>Opening</span><b>${usd.format(d.open)}</b><small>${fT.format(d.t)}</small></div>` +
-        `<div class="kv"><span>Target · ${d.n} hrs</span><b>${usd.format(d.profit)}</b><small>+${pc2(d.profit / d.open * 100)}</small></div>` +
+        `<div class="kv"><span>Target · ${d.n} hrs</span><b>${usd.format(d.profit)}</b><small>+${pc2(gainPct(d))}</small></div>` +
         `<div class="kv"><span>First hour</span><b>+${usd.format(d.open * M.h)}</b><small>${pct3(P.hourly)} an hour, compounding</small></div>` +
-        `<div class="kv"><span>Reinvest ${pctTx(100 - P.wd)}</span><b>${usd.format(d.r)}</b></div>` +
-        `<div class="kv"><span>Withdraw ${pctTx(P.wd)}</span><b class="gold-t">${usd.format(d.w)}</b><small>paid ${fDay.format(d.e)} · ${fT.format(d.e)}</small></div>` +
+        `<div class="kv"><span>${reL()}</span><b>${usd.format(d.r)}</b></div>` +
+        `<div class="kv"><span>${wdL()}</span><b class="gold-t">${usd.format(d.w)}</b><small>paid ${fDay.format(d.e)} · ${fT.format(d.e)}</small></div>` +
         `<div class="kv"><span>Close</span><b>${usd.format(d.close)}</b></div>` +
         `</div>` + (notes.length ? `<p class="note top">${notes.join(" ")}</p>` : "");
     } else {
@@ -1943,7 +1945,7 @@ function renderPlan(st) {
     `<div class="kv"><span>Payouts left</span><b>${left} of ${M.D}</b></div>` +
     `<div class="kv"><span>Total reinvested</span><b>${usd.format(tr)}</b></div>`;
   $("tblPlan").innerHTML =
-    `<thead><tr><th class="sc1">Day</th><th>Date</th><th>Starts</th><th>Payout at</th><th>Target</th><th>Withdraw ${pctTx(P.wd)}</th><th>Reinvest ${pctTx(100 - P.wd)}</th><th>Withdrawn to date</th><th>Balance after payout</th><th>Status</th></tr></thead>` +
+    `<thead><tr><th class="sc1">Day</th><th>Date</th><th>Starts</th><th>Payout at</th><th>Target</th><th>${wdL()}</th><th>${reL()}</th><th>Withdrawn to date</th><th>Balance after payout</th><th>Status</th></tr></thead>` +
     `<tbody>${rows}</tbody>` +
     `<tfoot><tr><td class="sc1">Σ</td><td class="tl" colspan="3">Total · ${M.D} payouts</td><td>${usd.format(tp)}</td><td class="wd">${usd.format(tw)}</td><td>${usd.format(tr)}</td><td>${usd.format(tw)}</td><td class="em">${usd.format(last.close)}</td><td></td></tr></tfoot>`;
 }
