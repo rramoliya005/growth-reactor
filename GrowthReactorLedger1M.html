@@ -1,13 +1,16 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Growth Reactor + Trade Manager</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <script>try{var gm=localStorage.getItem("growth-reactor-ledger:mode");if(gm==="day"||gm==="night")document.documentElement.setAttribute("data-mode",gm)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Oxanium:wght@500;700;800&display=swap">
 <style>
 /* Layout: HUD console with a side rail. Side: analog + digital New York clock with seconds and a shift countdown (sticky on wide screens, a card above the page on narrow ones).
-   Main: header → status chips + Day/Night switch → spreadsheet → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
+   Main: header → status chips + Day/Night switch → spreadsheet (by day, by hour, withdrawals, per 1%) → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
    One plan: $500, growing every shift hour (4 PM – 12 AM) to $20,000 by 11:59 PM on Dec 31, with $100 taken out at the end of every day.
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
@@ -301,6 +304,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .hsum{display:grid;gap:10px;margin-bottom:12px}
 .kv small{color:var(--faint);font-size:11px;font-family:var(--f-data)}
 .kv b.gold-t{color:var(--gold)}
+.one-sum{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+.one-sum .kv{align-content:start}
+.one-sum .kv b{font-size:20px;font-weight:700}
+.one-nav{flex-wrap:nowrap}
+@media (max-width:600px){.one-sum .kv b{font-size:16px}}
 .tbl-wrap{position:relative;overflow:auto;max-height:min(72vh,760px);border:1px solid var(--line);background:var(--void);overscroll-behavior:contain}
 table.grid{border-collapse:separate;border-spacing:0;font-family:var(--f-data);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:100%}
 .grid th,.grid td{padding:7px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:right}
@@ -519,7 +527,10 @@ body.v-clock .side{display:none}
 .tmr-go[data-s="run"]{background:none;color:var(--gold);border-color:var(--gold)}
 .tmr-go[data-s="pause"]{background:var(--gold);border-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.orbit,.pulse,.seg-in,.main.swap,.tmr-time{animation:none!important}.seg,.gauge-fill,.ps-btn{transition:none}}
+[hidden]{display:none!important}
 </style>
+</head>
+<body>
 <div class="wrap">
   <aside class="side" aria-label="New York time">
     <div class="panel side-card">
@@ -580,6 +591,7 @@ body.v-clock .side{display:none}
     <span class="chip"><em>Shift</em><b id="chShift">4 PM – 12 AM</b></span>
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
     <span class="chip"><em>Target</em><b id="chRate">3.766%/hr · 34.41%/day</b></span>
+    <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">16 min 9 sec · $5.00</b></button>
     <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <button type="button" class="chip link" id="chTm" title="Open the Trade Manager"><em>Trade manager</em><b id="chTmTx">—</b></button>
   </div>
@@ -592,6 +604,7 @@ body.v-clock .side{display:none}
           <button type="button" role="tab" id="tabDays" aria-controls="pnDays" aria-selected="true">Day by Day</button>
           <button type="button" role="tab" id="tabHours" aria-controls="pnHours" aria-selected="false" tabindex="-1">Hour by Hour</button>
           <button type="button" role="tab" id="tabPlan" aria-controls="pnPlan" aria-selected="false" tabindex="-1">Withdrawal plan</button>
+          <button type="button" role="tab" id="tabOne" aria-controls="pnOne" aria-selected="false" tabindex="-1">Per 1%</button>
         </div>
         <button type="button" class="ghost" id="jumpNow">Jump to now</button>
       </div>
@@ -623,6 +636,24 @@ body.v-clock .side{display:none}
       <div class="hsum"><div class="kvs" id="planSum"></div></div>
       <p class="note top" id="planNote">Each day's shift ends 8 hours after it starts, and the withdraw share of that shift's profit is paid out then. The rest stays in and sets the next day's target. Tap a day to see its hours.</p>
       <div class="tbl-wrap" id="wrapPlan"><table class="grid" id="tblPlan"></table></div>
+    </div>
+
+    <div role="tabpanel" id="pnOne" aria-labelledby="tabOne" hidden>
+      <div class="hsum"><div class="kvs one-sum">
+        <div class="kv"><span>Each 1% takes</span><b id="oneTakes">16 min 9 sec</b><small id="oneRate">at 3.766% an hour</small></div>
+        <div class="kv"><span>1% is worth now</span><b class="gold-t" id="oneWorth">$5.00</b><small id="oneOf">of $500.00</small></div>
+        <div class="kv"><span id="oneNextK">Next 1% at</span><b id="oneNext">—</b><small id="oneNextTx">—</small></div>
+        <div class="kv"><span>1% steps a shift</span><b id="oneSteps">29.7</b><small id="onePerHr">3.72 an hour</small></div>
+      </div></div>
+      <p class="note top" id="oneNote">Each row is one more 1% on top of the balance before it.</p>
+      <div class="hbar">
+        <div class="daynav one-nav">
+          <button type="button" class="ghost" id="onePrev" aria-label="Previous day">‹</button>
+          <select id="oneDay" aria-label="Day for the 1% steps"></select>
+          <button type="button" class="ghost" id="oneNextDay" aria-label="Next day">›</button>
+        </div>
+      </div>
+      <div class="tbl-wrap" id="wrapOne"><table class="grid" id="tblOne"></table></div>
     </div>
   </section>
 
@@ -1811,8 +1842,8 @@ $("scLog").addEventListener("click", () => setScale("log"));
 
 /* ---------- spreadsheet views (rows are calendar dates, 24 hours each) ---------- */
 let sheetTab = "days", hView = "one", hDaySel = null, sheetKey = "";
-try { const t = localStorage.getItem(TAB_KEY) || localStorage.getItem(PLANS[cur].key + ":tab"); if (t === "days" || t === "hours" || t === "plan") sheetTab = t; } catch (e) {}
-const TABS = { days: [$("tabDays"), $("pnDays"), $("wrapDays")], hours: [$("tabHours"), $("pnHours"), $("wrapHours")], plan: [$("tabPlan"), $("pnPlan"), $("wrapPlan")] };
+try { const t = localStorage.getItem(TAB_KEY) || localStorage.getItem(PLANS[cur].key + ":tab"); if (t === "days" || t === "hours" || t === "plan" || t === "one") sheetTab = t; } catch (e) {}
+const TABS = { days: [$("tabDays"), $("pnDays"), $("wrapDays")], hours: [$("tabHours"), $("pnHours"), $("wrapHours")], plan: [$("tabPlan"), $("pnPlan"), $("wrapPlan")], one: [$("tabOne"), $("pnOne"), $("wrapOne")] };
 const rowOf = (ms) => Math.floor((ms - M.s) / DAY);
 const rowNow = (st) => Math.max(0, Math.min(M.R - 1, rowOf(st.now)));
 const selectedRow = (st) => Math.max(0, Math.min(M.R - 1, hDaySel === null ? rowNow(st) : hDaySel));
@@ -1950,10 +1981,73 @@ function renderPlan(st) {
     `<tfoot><tr><td class="sc1">Σ</td><td class="tl" colspan="3">Total · ${M.D} payouts</td><td>${usd.format(tp)}</td><td class="wd">${usd.format(tw)}</td><td>${usd.format(tr)}</td><td>${usd.format(tw)}</td><td class="em">${usd.format(last.close)}</td><td></td></tr></tfoot>`;
 }
 
+/* ---------- per 1%: how long each +1% takes and what it is worth ---------- */
+// The balance is open × (1 + h)^hours, so every +1% (×1.01) takes the same time: ln 1.01 ÷ ln(1 + h) hours.
+// What 1% is worth in dollars grows with the balance.
+const oneMs = () => Math.log(1.01) / Math.log(1 + M.h) * HOUR;
+function durTx(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s >= 86400) return `${plural(Math.floor(s / 86400), "day", "days")} ${Math.floor(s % 86400 / 3600)} hr`;
+  if (s >= 3600) return `${Math.floor(s / 3600)} hr` + (s % 3600 >= 60 ? ` ${Math.floor(s % 3600 / 60)} min` : "");
+  return [s >= 60 ? `${Math.floor(s / 60)} min` : "", s % 60 || s < 60 ? `${s % 60} sec` : ""].filter(Boolean).join(" ");
+}
+const oneSel = (st) => Math.max(0, Math.min(M.D - 1, hDaySel === null ? st.di : hDaySel));
+const oneKeyOf = (st) => `${ver}|${st.phase}|${st.di}|${oneSel(st)}|${Math.floor((st.now - st.d.t) / oneMs())}`;
+let oneKey = "";
+function renderOne(st) {
+  oneKey = oneKeyOf(st);
+  const T = oneMs(), i = oneSel(st), d = M.days[i], now = st.now;
+  $("oneDay").value = String(i);
+  $("onePrev").disabled = i <= 0;
+  $("oneNextDay").disabled = i >= M.D - 1;
+  const full = Math.floor((d.e - d.t) / T + 1e-9), top = d.open + d.profit;
+  const row = (n, from, to, a, b) => {
+    const s = to <= now ? "done" : from <= now ? "cur" : "left", whole = n !== null;
+    return `<tr class="r-${s}"><td class="sc1">${whole ? n : "·"}</td><td class="tl">${fT.format(from)} – ${fT.format(to)}</td><td>${durTx(to - from)}</td>` +
+      `<td>${usd.format(a)}</td><td>${whole ? "1%" : pc2((Math.pow(1 + M.h, (to - from) / HOUR) - 1) * 100)}</td><td class="wd">+${usd.format(b - a)}</td><td class="em">${usd.format(b)}</td>` +
+      `<td>+${pc2((Math.pow(1 + M.h, (to - d.t) / HOUR) - 1) * 100)}</td><td class="tl"><span class="pill ${s}">${ST_LABEL[s]}</span></td></tr>`;
+  };
+  let h = `<thead><tr><th class="sc1">Step</th><th>Time</th><th>Takes</th><th>Start balance</th><th>Gain</th><th>Worth</th><th>New balance</th><th>Since opening</th><th>Status</th></tr></thead><tbody>`;
+  for (let n = 1; n <= full; n++) h += row(n, d.t + (n - 1) * T, d.t + n * T, d.open * Math.pow(1.01, n - 1), d.open * Math.pow(1.01, n));
+  // the last bit of the shift is shorter than a full 1% step
+  const t0 = d.t + full * T, b0 = d.open * Math.pow(1.01, full);
+  if (d.e - t0 > 500 && b0 > 0) h += row(null, t0, d.e, b0, top);
+  h += `</tbody><tfoot><tr><td class="sc1">Σ</td><td class="tl">${shiftTx(d)}</td><td>${plural(d.n, "hour", "hours")}</td><td>${usd.format(d.open)}</td><td></td><td class="wd">+${usd.format(d.profit)}</td>` +
+    `<td class="em">${usd.format(top)}</td><td>+${pc2(gainPct(d))}</td><td class="tl">${d.w > 0 ? `Before ${usd.format(d.w)} comes out` : "End of shift"}</td></tr></tfoot>`;
+  $("tblOne").innerHTML = h;
+}
+// the readings that move every second: the chip at the top and the boxes over the table
+function oneTick(st) {
+  const T = oneMs(), d = st.d, worth = st.live * 0.01;
+  $("chOneTx").textContent = `${durTx(T)} · ${usd.format(worth)}`;
+  if (sheetTab !== "one") return;
+  if (oneKeyOf(st) !== oneKey) renderOne(st);
+  $("oneTakes").textContent = durTx(T);
+  $("oneRate").textContent = `at ${pct3(P.hourly)} an hour, compounded`;
+  $("oneWorth").textContent = usd.format(worth);
+  $("oneOf").textContent = `of ${usd.format(st.live)}`;
+  $("oneSteps").textContent = (M.L * HOUR / T).toFixed(1);
+  $("onePerHr").textContent = `${(HOUR / T).toFixed(2)} an hour × ${plural(M.L, "hour", "hours")}`;
+  const n = st.phase === "live" ? Math.floor((st.now - d.t) / T) + 1 : 1, at = d.t + n * T, gain = d.open * Math.pow(1.01, n - 1) * 0.01;
+  let v = "—", tx = "Run complete";
+  if (st.phase !== "done") {
+    if (at <= d.e) { v = fT.format(at); tx = `+${usd.format(gain)} · in ${hms(at - st.now)}`; }
+    else tx = "No full 1% left this shift";
+  }
+  $("oneNextK").textContent = st.phase === "wait" ? "First 1% at" : "Next 1% at";
+  $("oneNext").textContent = v; $("oneNextTx").textContent = tx;
+  $("oneNote").textContent = `60 min × ln(1.01) ÷ ln(1 + ${pct3(P.hourly)}) = ${(T / 60000).toFixed(2)} minutes for every +1%. The minutes stay the same all day; the dollars grow because each 1% is taken on the new balance. Counts shift hours only.`;
+}
+function goOne(i) {
+  hDaySel = Math.max(0, Math.min(M.D - 1, i));
+  renderSheet(); jumpToNow();
+}
+
 function renderSheet() {
   const st = lastSt; if (!st) return;
   if (sheetTab === "days") $("tblDays").innerHTML = renderDaysTable(st);
   else if (sheetTab === "hours") renderHours(st);
+  else if (sheetTab === "one") renderOne(st);
   else renderPlan(st);
 }
 function scrollWrapTo(wrap, row, cell, leftPad) {
@@ -1978,6 +2072,8 @@ function jumpToNow() {
     const sr = selectedRow(st);
     const row = sr === r && inRange ? wrap.querySelector(`tr[data-h="${r}-${c}"]`) : hView === "all" ? wrap.querySelector(`#hd-${sr}`) : null;
     scrollWrapTo(wrap, row, null, 0);
+  } else if (sheetTab === "one") {
+    scrollWrapTo(wrap, wrap.querySelector("tr.r-cur"), null, 0);
   } else {
     scrollWrapTo(wrap, st.phase === "wait" && st.di === 0 ? null : wrap.querySelector(`tr[data-row="${st.di}"]`), null, 0);
   }
@@ -1990,6 +2086,7 @@ function showTab(t) {
     b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; p.hidden = !on;
   }
   renderSheet(); jumpToNow();
+  if (t === "one" && lastSt) oneTick(lastSt);
 }
 function buildDaySelect() {
   let o = "";
@@ -1998,6 +2095,7 @@ function buildDaySelect() {
     o += `<option value="${r}">${d ? `Day ${d.i + 1} · ${fDay.format(date)} · ${shiftTx(d)}` : `${fDay.format(date)} · end of day ${M.D}'s shift`}</option>`;
   }
   $("hDay").innerHTML = o;
+  $("oneDay").innerHTML = M.days.map((d) => `<option value="${d.i}">Day ${d.i + 1} · ${fDay.format(d.date)} · ${shiftTx(d)}</option>`).join("");
 }
 function goRow(r) {
   hDaySel = Math.max(0, Math.min(M.R - 1, r));
@@ -2010,14 +2108,18 @@ function goRow(r) {
 function openRow(r) { hDaySel = r; hView = "one"; showTab("hours"); }
 for (const k in TABS) TABS[k][0].addEventListener("click", () => showTab(k));
 $("tabs").addEventListener("keydown", (e) => {
-  const order = ["days", "hours", "plan"]; let n = order.indexOf(sheetTab);
-  if (e.key === "ArrowRight") n = (n + 1) % 3; else if (e.key === "ArrowLeft") n = (n + 2) % 3; else return;
+  const order = ["days", "hours", "plan", "one"], N = order.length; let n = order.indexOf(sheetTab);
+  if (e.key === "ArrowRight") n = (n + 1) % N; else if (e.key === "ArrowLeft") n = (n + N - 1) % N; else return;
   e.preventDefault(); showTab(order[n]); TABS[order[n]][0].focus();
 });
 $("jumpNow").addEventListener("click", () => { hDaySel = null; renderSheet(); jumpToNow(); });
 $("hDay").addEventListener("change", (e) => goRow(+e.target.value));
 $("hPrev").addEventListener("click", () => goRow(selectedRow(lastSt) - 1));
 $("hNext").addEventListener("click", () => goRow(selectedRow(lastSt) + 1));
+$("oneDay").addEventListener("change", (e) => goOne(+e.target.value));
+$("onePrev").addEventListener("click", () => goOne(oneSel(lastSt) - 1));
+$("oneNextDay").addEventListener("click", () => goOne(oneSel(lastSt) + 1));
+$("chOne").addEventListener("click", () => { hDaySel = null; showTab("one"); oneTick(lastSt); $("sheet").scrollIntoView({ block: "start" }); });
 $("hOne").addEventListener("click", () => { hView = "one"; goRow(selectedRow(lastSt)); });
 $("hAll").addEventListener("click", () => { hView = "all"; goRow(selectedRow(lastSt)); });
 for (const id of ["tblDays", "tblPlan"]) {
@@ -2687,6 +2789,7 @@ function tick() {
   if (ck !== lastKey || n.ms - lastChart > 30000) { lastKey = ck; lastChart = n.ms; drawChart(st); }
   const key = ver + "|" + st.phase + "|" + st.di + "|" + Math.floor(n.ms / HOUR);
   if (key !== sheetKey) { sheetKey = key; renderSheet(); }
+  oneTick(st);
   tmTick(st);
   tmrCheck();
 }
@@ -2709,5 +2812,5 @@ else window.addEventListener("resize", onResize);
 initCloud();
 })();
 </script>
-
-</body></html>
+</body>
+</html>
