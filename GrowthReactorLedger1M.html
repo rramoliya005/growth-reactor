@@ -288,6 +288,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   .side-card > .analog{grid-column:1;grid-row:1 / span 6;align-self:center}
   .side .clock-label{justify-content:flex-start}
 }
+/* live dial in the side column on wide screens (moved there by script; narrower screens keep it in the hero) */
+.side{display:grid;gap:16px;align-content:start}
+.side-dial{display:grid;gap:10px}
+.side-dial .ph{margin-bottom:0}
+.sd-day{font-family:var(--f-data);font-size:11px;color:var(--dim);text-align:right}
+.side .dial{max-width:none}
+.side .hlabel{font-size:19px}
+.side .big{font-size:clamp(14px,7.2cqw,22px)}
+.side .core .k{font-size:9px;letter-spacing:.16em}
+.side .next{max-width:50%;white-space:normal;line-height:1.3;text-wrap:balance}
+.side .earned{max-width:62%}
+.side-dial .legend{justify-content:center;font-size:11px}
+.dial-note{display:none}
+body.dial-side .dial-note{display:block}
+body.dial-side #chJump{display:none}
+@media (min-width:1180px){
+  .wrap{grid-template-columns:minmax(0,1fr) clamp(252px,19vw,300px)}
+  .side{max-height:calc(100vh - 32px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px}
+  body.dial-side .side .analog{max-width:168px}
+  body.dial-side .side-card{gap:8px}
+}
 #sheet{scroll-margin-top:16px}
 .chip.link{color:var(--ink);text-decoration:none;border-color:color-mix(in srgb,var(--ion) 45%,var(--line))}
 .chip.link:hover{background:color-mix(in srgb,var(--ion) 12%,var(--hull))}
@@ -574,6 +595,11 @@ body.v-clock .side{display:none}
       </div>
       <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$2,400.00</b></div>
     </div>
+    <section class="panel side-dial" id="sideDial" aria-label="Live dial" hidden>
+      <div class="ph"><h2>Live dial</h2><span class="sd-day" id="sideDialDay">Day 1 · 3 PM – 12 AM</span></div>
+      <div id="sideDialBox"></div>
+      <span class="legend"><span><i class="sw-done"></i>Done</span><span><i class="sw-left"></i>Ahead</span><span><i class="sw-off"></i>Rest</span></span>
+    </section>
   </aside>
   <main class="main">
   <header class="top">
@@ -611,7 +637,7 @@ body.v-clock .side{display:none}
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
     <span class="chip"><em>Target</em><b id="chRate">36.1604%/day · 3.4891%/hr</b></span>
     <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">17 min 24 sec · $24.00</b></button>
-    <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
+    <a class="chip link" id="chJump" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <button type="button" class="chip link" id="chTm" title="Open the Trade Manager"><em>Trade manager</em><b id="chTmTx">—</b></button>
   </div>
 
@@ -688,7 +714,8 @@ body.v-clock .side{display:none}
         <h2 id="dialTitle">Day 1 shift · 3 PM – 12 AM</h2>
         <span class="legend"><span><i class="sw-done"></i>Completed</span><span><i class="sw-left"></i>Remaining</span><span><i class="sw-off"></i>Rest hours</span><span><i class="sw-gold"></i>Withdrawal</span></span>
       </div>
-      <div class="dial">
+      <p class="note top dial-note">The live dial is in the side panel, under the clock. Tap an hour on it to see that hour here.</p>
+      <div class="dial" id="dialEl">
         <svg id="dial" viewBox="0 0 400 400" role="group" aria-label="24-hour clock, midnight at the top, with the work shift marked"></svg>
         <div class="core">
           <div class="k">Projected balance</div>
@@ -1406,6 +1433,19 @@ function el(tag, attrs, parent) {
   return n;
 }
 const dial = $("dial");
+// one dial, one set of ids: it lives in the side column when that column is beside the page (wide screens)
+const dialEl = $("dialEl"), dialHome = dialEl.parentNode, dialNext = dialEl.nextElementSibling;
+let mqWide = null;
+try { mqWide = window.matchMedia("(min-width:1180px)"); } catch (e) {}
+function placeDial() {
+  const wide = !!(mqWide && mqWide.matches);
+  if (wide && dialEl.parentNode !== $("sideDialBox")) $("sideDialBox").appendChild(dialEl);
+  if (!wide && dialEl.parentNode !== dialHome) dialHome.insertBefore(dialEl, dialNext);
+  $("sideDial").hidden = !wide;
+  document.body.classList.toggle("dial-side", wide);
+}
+placeDial();
+if (mqWide) { try { mqWide.addEventListener("change", placeDial); } catch (e) { try { mqWide.addListener(placeDial); } catch (e2) {} } }
 let segs = [], segFill, pip, dS = 20, dN = 24, dialFor = "";
 let selHr = null, hoverHr = null, selDay = null, lastSt = null, scale = "lin";
 const clockOf = (k) => (dS + k - 1) % 24;                                 // clock hour where shift hour k begins
@@ -1625,6 +1665,7 @@ function renderTop(st, tz) {
   $("chHr").textContent = st.phase === "live" ? `${st.j + 1} / ${d.n}` : st.phase === "done" ? `${d.n} / ${d.n}` : `— / ${d.n}`;
   $("chRate").textContent = `${pct3(P.daily)}/day · ${hrPct(d)}/hr`;
   $("dialTitle").textContent = `Day ${d.i + 1} shift · ${shiftTx(d)}`;
+  $("sideDialDay").textContent = `Day ${d.i + 1} · ${shiftTx(d)}`;
   const chs = $("chState"); chs.dataset.phase = st.phase === "wait" ? "pending" : st.phase;
   const sameDate = Math.floor(st.now / DAY) === Math.floor(d.t / DAY);
   $("chStateTx").textContent = st.phase === "live" ? "On shift" :
