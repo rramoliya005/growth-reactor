@@ -11,7 +11,7 @@
 <style>
 /* Layout: HUD console with a side rail. Side: analog + digital New York clock with seconds and a shift countdown (sticky on wide screens, a card above the page on narrow ones).
    Main: header → status chips + Day/Night switch → spreadsheet (by day, by hour, withdrawals, per 1%) → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
-   One plan, the viewer's own: $1,400 on Dec 19, up 35.2693% every day through Dec 30 (shift 12 PM – 12 AM, start and end pickable for every day), $1,000 taken out on Dec 28, leaving $50,713.81.
+   One plan, the viewer's own: $2,400 on Dec 21, up 36.1604% every day through Dec 30 (shift 3 PM – 12 AM, start and end pickable for every day), $1,000 taken out on Dec 28, leaving $50,713.81.
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
   --void:#05070e;
@@ -570,9 +570,9 @@ body.v-clock .side{display:none}
       <div class="side-shift" id="sideShift" data-phase="wait">
         <span class="lbl" id="sideK">Next shift starts in</span>
         <b id="sideCount">0:00:00</b>
-        <small id="sideSub">Day 1 · Sat, Dec 19 · 12 PM – 12 AM</small>
+        <small id="sideSub">Day 1 · Mon, Dec 21 · 3 PM – 12 AM</small>
       </div>
-      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$1,400.00</b></div>
+      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$2,400.00</b></div>
     </div>
   </aside>
   <main class="main">
@@ -586,7 +586,7 @@ body.v-clock .side{display:none}
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $1,400 → $50,713.81 · 35.2693% a day from Sat, Dec 19 to Wed, Dec 30 · shift 12 PM – 12 AM · $1,000 taken out on Mon, Dec 28</p>
+        <p class="sub" id="sub">Projection · $2,400 → $50,713.81 · 36.1604% a day from Mon, Dec 21 to Wed, Dec 30 · shift 3 PM – 12 AM · $1,000 taken out on Mon, Dec 28</p>
       </div>
     </div>
   </header>
@@ -605,12 +605,12 @@ body.v-clock .side{display:none}
 
   <div class="view" id="viewReactor" role="tabpanel" aria-labelledby="vtReactor">
   <div class="chips">
-    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Sat, Dec 19 · 12:00 PM</span></span>
+    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Mon, Dec 21 · 3:00 PM</span></span>
     <span class="chip"><em>Day</em><b id="chDay">01 / 32</b></span>
-    <span class="chip"><em>Shift</em><b id="chShift">12 PM – 12 AM</b></span>
+    <span class="chip"><em>Shift</em><b id="chShift">3 PM – 12 AM</b></span>
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-    <span class="chip"><em>Target</em><b id="chRate">35.2693%/day · 2.5494%/hr</b></span>
-    <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">23 min 43 sec · $14.00</b></button>
+    <span class="chip"><em>Target</em><b id="chRate">36.1604%/day · 3.4891%/hr</b></span>
+    <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">17 min 24 sec · $24.00</b></button>
     <a class="chip link" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <button type="button" class="chip link" id="chTm" title="Open the Trade Manager"><em>Trade manager</em><b id="chTmTx">—</b></button>
   </div>
@@ -629,12 +629,12 @@ body.v-clock .side{display:none}
       </div>
     </div>
 
-    <p class="split" id="splitLine"><span>Plan ·</span> <b>$1,400 + 35.2693% every day</b> <span>for 12 days, $1,000 taken out on Mon, Dec 28 =</span> <b>$50,713.81</b></p>
+    <p class="split" id="splitLine"><span>Plan ·</span> <b>$2,400 + 36.1604% every day</b> <span>for 10 days, $1,000 taken out on Mon, Dec 28 =</span> <b>$50,713.81</b></p>
     <div class="startpick every"><b>Every day</b>
       <label for="qStart"><span>Starts at</span><select id="qStart" class="st"></select></label>
       <label for="qEnd"><span>Ends at</span><select id="qEnd" class="st"></select></label>
       <label class="lock" for="qLock"><input type="checkbox" id="qLock" checked><span>Keep goal at <b id="qGoal">$50,713.81</b></span></label>
-      <small id="qRate">35.2693% a day, whatever the hours</small>
+      <small id="qRate">36.1604% a day, whatever the hours</small>
     </div>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
@@ -665,10 +665,10 @@ body.v-clock .side{display:none}
 
     <div role="tabpanel" id="pnOne" aria-labelledby="tabOne" hidden>
       <div class="hsum"><div class="kvs one-sum">
-        <div class="kv"><span>Each 1% takes</span><b id="oneTakes">23 min 43 sec</b><small id="oneRate">at 2.5494% an hour</small></div>
-        <div class="kv"><span>1% is worth now</span><b class="gold-t" id="oneWorth">$14.00</b><small id="oneOf">of $1,400.00</small></div>
+        <div class="kv"><span>Each 1% takes</span><b id="oneTakes">17 min 24 sec</b><small id="oneRate">at 3.4891% an hour</small></div>
+        <div class="kv"><span>1% is worth now</span><b class="gold-t" id="oneWorth">$24.00</b><small id="oneOf">of $2,400.00</small></div>
         <div class="kv"><span id="oneNextK">Next 1% at</span><b id="oneNext">—</b><small id="oneNextTx">—</small></div>
-        <div class="kv"><span>1% steps a shift</span><b id="oneSteps">30.4</b><small id="onePerHr">2.53 an hour</small></div>
+        <div class="kv"><span>1% steps a shift</span><b id="oneSteps">31.0</b><small id="onePerHr">3.45 an hour</small></div>
       </div></div>
       <p class="note top" id="oneNote">Each row is one more 1% on top of the balance before it.</p>
       <div class="hbar">
@@ -685,14 +685,14 @@ body.v-clock .side{display:none}
   <section class="hero" id="reactor">
     <div class="panel">
       <div class="ph">
-        <h2 id="dialTitle">Day 1 shift · 12 PM – 12 AM</h2>
+        <h2 id="dialTitle">Day 1 shift · 3 PM – 12 AM</h2>
         <span class="legend"><span><i class="sw-done"></i>Completed</span><span><i class="sw-left"></i>Remaining</span><span><i class="sw-off"></i>Rest hours</span><span><i class="sw-gold"></i>Withdrawal</span></span>
       </div>
       <div class="dial">
         <svg id="dial" viewBox="0 0 400 400" role="group" aria-label="24-hour clock, midnight at the top, with the work shift marked"></svg>
         <div class="core">
           <div class="k">Projected balance</div>
-          <div class="big"><span id="liveMain">$1,400</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
+          <div class="big"><span id="liveMain">$2,400</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
           <div class="earned" id="earned">+$0.00 this shift</div>
           <div class="next" id="nextLine">Shift starts in 5h 00m</div>
         </div>
@@ -702,11 +702,11 @@ body.v-clock .side{display:none}
 
     <div class="stack">
       <div class="panel ledger">
-        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Sat, Dec 19 · 12 PM – 12 AM</span></div>
-        <div class="startpick"><label for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-12-19"></select></label><label for="lgEnd"><span>Ends at</span><select id="lgEnd" class="st" data-end="2026-12-19"></select></label><span class="push" id="lgPush" hidden></span></div>
+        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Mon, Dec 21 · 3 PM – 12 AM</span></div>
+        <div class="startpick"><label for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-12-21"></select></label><label for="lgEnd"><span>Ends at</span><select id="lgEnd" class="st" data-end="2026-12-21"></select></label><span class="push" id="lgPush" hidden></span></div>
         <dl>
-          <dt>Opening <small id="lgOpenAt">12:00 PM</small></dt><dd id="lgOpen">$1,400.00</dd>
-          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$1,400.00</dd>
+          <dt>Opening <small id="lgOpenAt">3:00 PM</small></dt><dd id="lgOpen">$2,400.00</dd>
+          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$2,400.00</dd>
           <dt id="lgProfitLabel">Target 24.1% <small>whole shift</small></dt><dd id="lgProfit">$24.10</dd>
           <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$3.01</dd>
           <dt id="lgReLabel">Reinvest 100%</dt><dd id="lgRe">$24.10</dd>
@@ -759,7 +759,7 @@ body.v-clock .side{display:none}
     </div>
 
     <form class="panel" id="params" novalidate>
-      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$1,400 → $50.71K</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
+      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$2,400 → $50.71K</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
       <div class="fields">
         <label for="pBal">Starting balance ($)<input id="pBal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pGoal">Goal ($)<input id="pGoal" type="number" min="1" step="any" inputmode="decimal"></label>
@@ -773,11 +773,11 @@ body.v-clock .side{display:none}
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">35.2693% a day, spread over the shift hours.</p>
+      <p class="fine" id="pDerived">36.1604% a day, spread over the shift hours.</p>
       <div class="cust"><button type="button" class="ghost" id="solve">Keep the goal, set the rate for me</button><span id="solveTx"></span></div>
       <div class="cust"><span id="custTx">Every day uses the default start and end. Pick different times for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Every day makes the daily rate on its opening balance, compounding evenly over that day's shift hours, and balances are rounded to the cent each day. In rest hours the balance holds still. Nothing runs past 11:59 PM on the last date. If you set a time for the money to go in, the first shift counts only from then. If a shift would run past the next day's start time, it ends when that next shift starts. Times are New York.</p>
-      <p class="fine">Take money out on single days in the My plan tab of the spreadsheet. It leaves at the end of that day's shift, and the goal counts what's left after the last one. Reset puts back $1,400 on Dec 19, $1,000 out on Dec 28, and the $50,713.81 goal.</p>
+      <p class="fine">Take money out on single days in the My plan tab of the spreadsheet. It leaves at the end of that day's shift, and the goal counts what's left after the last one. Reset puts back $2,400 on Dec 21, $1,000 out on Dec 28, and the $50,713.81 goal.</p>
       <p class="sync" id="sync" data-s="local">Saved in this browser.</p>
     </form>
   </section>
@@ -973,7 +973,7 @@ body.v-clock .side{display:none}
   </section>
   </div>
 
-  <footer>Projection only: the Growth Reactor calculates every figure from its parameters, and the Trade Manager works out stakes from the results you log. Nothing is read from a broker or any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. The Growth Reactor runs one plan: $1,400 on Dec 19 to $50,713.81 on Dec 31, with $1,000 taken out on Dec 28.</footer>
+  <footer>Projection only: the Growth Reactor calculates every figure from its parameters, and the Trade Manager works out stakes from the results you log. Nothing is read from a broker or any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. The Growth Reactor runs one plan: $2,400 on Dec 21 to $50,713.81 on Dec 31, with $1,000 taken out on Dec 28.</footer>
   </main>
 </div>
 
@@ -984,7 +984,7 @@ body.v-clock .side{display:none}
 const $ = (id) => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
 const HOUR = 36e5, DAY = 864e5;
-// Each day has one work shift. Its start and end times are picked per day (default 12 PM – 12 AM New York); every
+// Each day has one work shift. Its start and end times are picked per day (default 3 PM – 12 AM New York); every
 // day makes the same daily rate, compounding evenly over its shift hours; hours outside the shift hold the balance still.
 
 function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
@@ -997,32 +997,35 @@ function readOld(v) {
   try { const o = JSON.parse(localStorage.getItem(LS + v) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
 }
 // The viewer's own plan. It first ran from $20 on Dec 1 at 30% a day with $1,000 out at the end of Mon, Dec 28, which
-// leaves $50,713.81 on Dec 31. That final goal stays fixed. The balance is picked up from what they really have, $1,400 on
-// Sat, Dec 19, so the daily rate through Wed, Dec 30 is worked out to still land on it: 35.2693% a day.
+// leaves $50,713.81 on Dec 31. That final goal stays fixed. The balance is picked up from what they really have, now $2,400
+// on Mon, Dec 21, so the daily rate through Wed, Dec 30 is worked out to still land on it: 36.1604% a day.
 // The daily rate is split over however many hours that day's shift has, so changing start or end
 // times never changes a day's total or the goal. With the goal locked (lock: true), a change of balance, dates or
 // withdrawals works the daily rate out again so the plan still ends on the goal. Typing a rate by hand turns that off.
 // cents: round every day's balance to the cent, as in the viewer's own table (off only for a rate worked out to fit).
 // Saves keep their shift times, withdrawals and last date; v41 also keeps its balance and first date, v40 (the Dec 1
-// version) moves to $1,400 on Dec 19. Both go back to the final goal. Saves from before that (v39 to v37) hand over their shift times only.
-const timesOf = (o) => ({ ...PLANS.k500.DEF, defStart: o.defStart, defEnd: o.defEnd, starts: o.starts, ends: o.ends });
+// version) and v42 and v41 (the Dec 19 restart) move to $2,400 on Dec 21. All go back to the final goal. Saves from before that (v39 to v37) hand over their shift times only.
+const timesOf = (o) => ({ ...PLANS.k500.DEF, starts: o.starts, ends: o.ends });
+// the default shift is now 3 PM – 12 AM; saves keep any times picked for single days
+const SHIFT_3PM = (o) => (o ? { ...o, defStart: 15, defEnd: 0 } : null);
 const FINAL_GOAL = 50713.81;
 const keepGoal = (old) => ({ ...old, goal: FINAL_GOAL, lock: true });              // the rate is solved when it loads
-const fromToday = (old) => ({ ...keepGoal(old), bal: 1400, start: "2026-12-19", from: -1 });
+const fromToday = (old) => ({ ...keepGoal(old), bal: 2400, start: "2026-12-21", from: -1 });
 let freshPlan = false;                           // true on the first visit with this plan: open on the plan tab
 const PLANS = {
   k500: {
-    DEF: { bal: 1400, goal: 50713.81, daily: 35.2693, cents: false, lock: true, wd: 0, wdAmt: 0, outs: { "2026-12-28": 1000 },
-      defStart: 12, defEnd: 0, start: "2026-12-19", from: -1, end: "2026-12-30", starts: {}, ends: {} },
-    key: LS + "v42", doc: "plan-100-10k", legacy: "plan-500-10k-100day", v: 9,
+    DEF: { bal: 2400, goal: 50713.81, daily: 36.160405, cents: false, lock: true, wd: 0, wdAmt: 0, outs: { "2026-12-28": 1000 },
+      defStart: 15, defEnd: 0, start: "2026-12-21", from: -1, end: "2026-12-30", starts: {}, ends: {} },
+    key: LS + "v44", doc: "plan-100-10k", legacy: "plan-500-10k-100day", v: 11,
     load() {
-      const now = readOld("v42"); if (now) return now;
-      const v41 = readOld("v41"); if (v41) return keepGoal(v41);
-      const v40 = readOld("v40"); if (v40) return fromToday(v40);
+      const now = readOld("v44"); if (now) return now;
+      const v43 = readOld("v43"); if (v43) return SHIFT_3PM(v43);
+      const v42 = readOld("v42") || readOld("v41"); if (v42) return SHIFT_3PM(fromToday(v42));
+      const v40 = readOld("v40"); if (v40) return SHIFT_3PM(fromToday(v40));
       freshPlan = true;
       const old = readOld("v39") || readOld("v38") || readOld("v37"); return old ? timesOf(old) : null;
     },
-    fromCloud(b) { return b.v === 9 ? b.params : b.v === 8 ? keepGoal(b.params) : b.v === 7 ? fromToday(b.params) : b.v >= 4 ? timesOf(b.params) : null; }
+    fromCloud(b) { return b.v === 11 ? b.params : SHIFT_3PM(b.v === 10 ? b.params : b.v >= 7 ? fromToday(b.params) : b.v >= 4 ? timesOf(b.params) : null); }
   }
 };
 const hasPlan = (id) => Object.prototype.hasOwnProperty.call(PLANS, id);
