@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Oxanium:wght@500;700;800&display=swap">
 <style>
 /* Layout: HUD console with a side rail. Side: analog + digital New York clock with seconds and a shift countdown (sticky on wide screens, a card above the page on narrow ones).
-   Main: header → status chips + Day/Night switch → spreadsheet (by day, by hour, withdrawals, per 1%) → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
-   One plan, the viewer's own: $500 on Dec 21, up 33.8968% every day through Dec 31 (shift 3 PM – 12 AM, start and end pickable for every day), $1,000 taken out on Dec 28, leaving the $10,000 goal.
+   Main: header → status chips + Day/Night switch → spreadsheet (my plan, monthly payouts, by day, by hour, per 1%) → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
+   Three plans, the viewer's own, switched in the header (named Options 2, 3 and 4), all from $5,000 on Jan 1, 2027 to Dec 31, 2027: Option 2 to $100,000, Option 3 to $10,000,000 and Option 4 to $1,000,000, all taking out each month exactly what the viewer's debt payments and living costs need (Debts tab), Options 2 and 4 debt-free after September and Option 3 after June. All run 3 PM – 12 AM shifts (start and end pickable for every day).
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
   --void:#05070e;
@@ -327,8 +327,20 @@ body.dial-side #chJump{display:none}
 .kv b.gold-t{color:var(--gold)}
 .grid td.outc{padding:4px 8px}
 input.out{width:104px;background:var(--void);color:var(--ink);border:1px solid var(--line);font-family:var(--f-data);font-size:13px;padding:5px 8px;border-radius:0;text-align:right}
+.dly{font-family:var(--f-data);font-size:12px;color:var(--gold);margin-right:6px;white-space:nowrap}
+.dly.mt{font-weight:700}
+.dly small{font-weight:400;color:var(--dim);margin-right:4px}
+.grid tr.r-month td{background:var(--hull-hi);color:var(--dim);font-size:11px;padding-block:5px;border-bottom:1px solid var(--line)}
+.grid tr.r-month td.wd{color:var(--gold);font-weight:700}
 input.out.on{border-color:var(--gold);color:var(--gold);font-weight:700}
 .one-sum{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+.debt-who{margin-bottom:12px;max-height:none}
+.grid td.off{color:var(--gold);font-weight:700}
+.grid td.off small{display:block;font-weight:400;font-size:10px;color:var(--dim)}
+.grid td.dplan{color:var(--dim);font-size:12px;white-space:normal;min-width:240px;max-width:340px;line-height:1.35}
+.mbar{display:block;height:4px;margin-top:5px;background:var(--line)}
+.mbar i{display:block;height:100%;background:var(--gold)}
+.grid td.mnote{color:var(--dim);font-size:12px;white-space:normal;min-width:200px;max-width:300px;line-height:1.35}
 .one-sum .kv{align-content:start}
 .one-sum .kv b{font-size:20px;font-weight:700}
 .one-nav{flex-wrap:nowrap}
@@ -423,18 +435,20 @@ select[data-end]{width:138px}
 /* ---------- plan switch: flips the whole page between the two plans ---------- */
 .plan-switch{display:grid;gap:6px;min-width:0}
 .ps-k{font-family:var(--f-display);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
-.ps-opts{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
+.ps-opts{display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
 .ps-btn{display:grid;gap:1px;text-align:left;min-width:124px;padding:9px 16px;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer;transition:background .2s,color .2s}
 .ps-btn + .ps-btn{border-left:1px solid var(--line)}
 .ps-btn b{font-family:var(--f-data);font-weight:700;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
 .ps-btn small{font-family:var(--f-data);font-size:11px;color:var(--faint)}
+.ps-btn .ps-n{font-family:var(--f-display);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.ps-btn[aria-pressed="true"] .ps-n{color:var(--gold)}
 .ps-btn:hover{color:var(--ink)}
 .ps-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
 .ps-btn[aria-pressed="true"] small{color:var(--dim)}
 .ph-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .main.swap{animation:swapIn .35s ease-out}
 @keyframes swapIn{from{opacity:.4}to{opacity:1}}
-@media (max-width:600px){.plan-switch{flex:1 1 100%}.ps-opts{display:grid}.ps-btn{min-width:0}}
+@media (max-width:600px){.plan-switch{flex:1 1 100%}.ps-opts{display:grid}.ps-btn{min-width:0;padding:9px 12px}.ps-btn b{font-size:16px}}
 footer{color:var(--faint);font-size:12px;text-align:center;max-width:70ch;margin:0 auto}
 /* ---------- view switch: Growth Reactor | Trade Manager ---------- */
 .views{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
@@ -591,9 +605,9 @@ body.v-clock .side{display:none}
       <div class="side-shift" id="sideShift" data-phase="wait">
         <span class="lbl" id="sideK">Next shift starts in</span>
         <b id="sideCount">0:00:00</b>
-        <small id="sideSub">Day 1 · Mon, Dec 21 · 3 PM – 12 AM</small>
+        <small id="sideSub">Day 1 · Fri, Jan 1 · 3 PM – 12 AM</small>
       </div>
-      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$500.00</b></div>
+      <div class="side-bal"><span class="lbl">Balance now</span><b id="sideBal">$5,000.00</b></div>
     </div>
     <section class="panel side-dial" id="sideDial" aria-label="Live dial" hidden>
       <div class="ph"><h2>Live dial</h2><span class="sd-day" id="sideDialDay">Day 1 · 3 PM – 12 AM</span></div>
@@ -612,7 +626,15 @@ body.v-clock .side{display:none}
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $500 → $10,000 · 33.8968% a day from Mon, Dec 21 to Thu, Dec 31 · shift 3 PM – 12 AM · $1,000 taken out on Mon, Dec 28</p>
+        <p class="sub" id="sub">Projection · $5,000 → $1,000,000 · 1.9271% a day from Fri, Jan 1 to Fri, Dec 31 · shift 3 PM – 12 AM · debt payments and living costs each month (see the Debts tab)</p>
+      </div>
+    </div>
+    <div class="plan-switch">
+      <span class="ps-k" id="psK">Plan</span>
+      <div class="ps-opts" role="group" aria-labelledby="psK">
+        <button type="button" class="ps-btn" data-plan="o2" aria-pressed="false"><span class="ps-n">Option 2</span><b>$5,000 → $100K</b><small>1.7438% a day · debt-free by Sep</small></button>
+        <button type="button" class="ps-btn" data-plan="o3" aria-pressed="false"><span class="ps-n">Option 3</span><b>$5,000 → $10M</b><small>2.436% a day · debt-free by Jun</small></button>
+        <button type="button" class="ps-btn" data-plan="debt" aria-pressed="true"><span class="ps-n">Option 4</span><b>$5,000 → $1M</b><small>1.9271% a day · debt-free by Sep</small></button>
       </div>
     </div>
   </header>
@@ -631,12 +653,12 @@ body.v-clock .side{display:none}
 
   <div class="view" id="viewReactor" role="tabpanel" aria-labelledby="vtReactor">
   <div class="chips">
-    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Mon, Dec 21 · 3:00 PM</span></span>
+    <span class="chip state" id="chState" data-phase="pending"><span class="dot pulse" aria-hidden="true"></span><span id="chStateTx">Starts Fri, Jan 1 · 3:00 PM</span></span>
     <span class="chip"><em>Day</em><b id="chDay">01 / 32</b></span>
     <span class="chip"><em>Shift</em><b id="chShift">3 PM – 12 AM</b></span>
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-    <span class="chip"><em>Target</em><b id="chRate">33.8968%/day · 3.2965%/hr</b></span>
-    <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">18 min 24 sec · $5.00</b></button>
+    <span class="chip"><em>Target</em><b id="chRate">1.9271%/day · 0.2123%/hr</b></span>
+    <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">4 hr 41 min · $50.00</b></button>
     <a class="chip link" id="chJump" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <button type="button" class="chip link" id="chTm" title="Open the Trade Manager"><em>Trade manager</em><b id="chTmTx">—</b></button>
   </div>
@@ -647,6 +669,8 @@ body.v-clock .side{display:none}
       <div class="sheet-ctl">
         <div class="tabs" role="tablist" aria-label="Spreadsheet views" id="tabs">
           <button type="button" role="tab" id="tabPlan" aria-controls="pnPlan" aria-selected="false" tabindex="-1">My plan</button>
+          <button type="button" role="tab" id="tabMonth" aria-controls="pnMonth" aria-selected="false" tabindex="-1">Payouts</button>
+          <button type="button" role="tab" id="tabDebt" aria-controls="pnDebt" aria-selected="false" tabindex="-1" hidden>Debts</button>
           <button type="button" role="tab" id="tabDays" aria-controls="pnDays" aria-selected="true">Day by Day</button>
           <button type="button" role="tab" id="tabHours" aria-controls="pnHours" aria-selected="false" tabindex="-1">Hour by Hour</button>
           <button type="button" role="tab" id="tabOne" aria-controls="pnOne" aria-selected="false" tabindex="-1">Per 1%</button>
@@ -655,12 +679,12 @@ body.v-clock .side{display:none}
       </div>
     </div>
 
-    <p class="split" id="splitLine"><span>Plan ·</span> <b>$500 + 33.8968% every day</b> <span>for 11 days, $1,000 taken out on Mon, Dec 28 =</span> <b>$10,000.00</b></p>
+    <p class="split" id="splitLine"><span>Plan ·</span> <b>$5,000 + 1.9271% every day</b> <span>for 365 days, debt payments and living costs each month (see the Debts tab) =</span> <b>$1,000,000.00</b></p>
     <div class="startpick every"><b>Every day</b>
       <label for="qStart"><span>Starts at</span><select id="qStart" class="st"></select></label>
       <label for="qEnd"><span>Ends at</span><select id="qEnd" class="st"></select></label>
-      <label class="lock" for="qLock"><input type="checkbox" id="qLock" checked><span>Keep goal at <b id="qGoal">$10,000</b></span></label>
-      <small id="qRate">33.8968% a day, whatever the hours</small>
+      <label class="lock" for="qLock"><input type="checkbox" id="qLock" checked><span>Keep goal at <b id="qGoal">$1,000,000</b></span></label>
+      <small id="qRate">1.9271% a day, whatever the hours</small>
     </div>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
@@ -689,12 +713,25 @@ body.v-clock .side{display:none}
       <div class="tbl-wrap" id="wrapPlan"><table class="grid" id="tblPlan"></table></div>
     </div>
 
+    <div role="tabpanel" id="pnMonth" aria-labelledby="tabMonth" hidden>
+      <div class="hsum"><div class="kvs one-sum" id="monSum"></div></div>
+      <p class="note top" id="monNote">What comes out each month, and what stays invested.</p>
+      <div class="tbl-wrap" id="wrapMonth"><table class="grid" id="tblMonth"></table></div>
+    </div>
+
+    <div role="tabpanel" id="pnDebt" aria-labelledby="tabDebt" hidden>
+      <div class="hsum"><div class="kvs one-sum" id="debtSum"></div></div>
+      <p class="note top" id="debtNote">Every debt gets something every month until it is paid.</p>
+      <div class="tbl-wrap debt-who"><table class="grid" id="tblDebtWho"></table></div>
+      <div class="tbl-wrap" id="wrapDebt"><table class="grid" id="tblDebt"></table></div>
+    </div>
+
     <div role="tabpanel" id="pnOne" aria-labelledby="tabOne" hidden>
       <div class="hsum"><div class="kvs one-sum">
-        <div class="kv"><span>Each 1% takes</span><b id="oneTakes">18 min 24 sec</b><small id="oneRate">at 3.2965% an hour</small></div>
-        <div class="kv"><span>1% is worth now</span><b class="gold-t" id="oneWorth">$5.00</b><small id="oneOf">of $500.00</small></div>
+        <div class="kv"><span>Each 1% takes</span><b id="oneTakes">4 hr 41 min</b><small id="oneRate">at 0.2123% an hour</small></div>
+        <div class="kv"><span>1% is worth now</span><b class="gold-t" id="oneWorth">$50.00</b><small id="oneOf">of $5,000.00</small></div>
         <div class="kv"><span id="oneNextK">Next 1% at</span><b id="oneNext">—</b><small id="oneNextTx">—</small></div>
-        <div class="kv"><span>1% steps a shift</span><b id="oneSteps">29.3</b><small id="onePerHr">3.26 an hour</small></div>
+        <div class="kv"><span>1% steps a shift</span><b id="oneSteps">1.9</b><small id="onePerHr">0.21 an hour</small></div>
       </div></div>
       <p class="note top" id="oneNote">Each row is one more 1% on top of the balance before it.</p>
       <div class="hbar">
@@ -719,7 +756,7 @@ body.v-clock .side{display:none}
         <svg id="dial" viewBox="0 0 400 400" role="group" aria-label="24-hour clock, midnight at the top, with the work shift marked"></svg>
         <div class="core">
           <div class="k">Projected balance</div>
-          <div class="big"><span id="liveMain">$500</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
+          <div class="big"><span id="liveMain">$5,000</span><span class="c" id="liveCents">.00</span><span class="m" id="liveMicro">00</span></div>
           <div class="earned" id="earned">+$0.00 this shift</div>
           <div class="next" id="nextLine">Shift starts in 5h 00m</div>
         </div>
@@ -729,11 +766,11 @@ body.v-clock .side{display:none}
 
     <div class="stack">
       <div class="panel ledger">
-        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Mon, Dec 21 · 3 PM – 12 AM</span></div>
-        <div class="startpick"><label for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2026-12-21"></select></label><label for="lgEnd"><span>Ends at</span><select id="lgEnd" class="st" data-end="2026-12-21"></select></label><span class="push" id="lgPush" hidden></span></div>
+        <div class="ph"><h2>Shift ledger</h2><span class="legend" id="ledgerDate">Fri, Jan 1 · 3 PM – 12 AM</span></div>
+        <div class="startpick"><label for="lgStart"><span id="lgStartK">Day 1 starts at</span><select id="lgStart" class="st" data-start="2027-01-01"></select></label><label for="lgEnd"><span>Ends at</span><select id="lgEnd" class="st" data-end="2027-01-01"></select></label><span class="push" id="lgPush" hidden></span></div>
         <dl>
-          <dt>Opening <small id="lgOpenAt">3:00 PM</small></dt><dd id="lgOpen">$500.00</dd>
-          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$500.00</dd>
+          <dt>Opening <small id="lgOpenAt">3:00 PM</small></dt><dd id="lgOpen">$5,000.00</dd>
+          <dt id="lgStepLabel">At start <small>shift not started</small></dt><dd id="lgStep">$5,000.00</dd>
           <dt id="lgProfitLabel">Target 24.1% <small>whole shift</small></dt><dd id="lgProfit">$24.10</dd>
           <dt id="lgPerLabel">Per hour <small>÷ 8 hours</small></dt><dd id="lgPer">$3.01</dd>
           <dt id="lgReLabel">Reinvest 100%</dt><dd id="lgRe">$24.10</dd>
@@ -745,9 +782,9 @@ body.v-clock .side{display:none}
       </div>
 
       <div class="panel goal">
-        <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$10,000</span></div>
+        <div class="ph"><h2>Goal</h2><span class="pill gold" id="goalTarget">$1,000,000</span></div>
         <div class="gauge" role="progressbar" aria-label="Progress to goal" aria-valuemin="0" aria-valuemax="100" id="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
-        <div class="gauge-row"><span class="pct" id="goalPct">0.10%</span><span class="togo" id="goalTo">$99,900.00 to go</span></div>
+        <div class="gauge-row"><span class="pct" id="goalPct">0.50%</span><span class="togo" id="goalTo">$995,000.00 to go</span></div>
         <div class="eta">
           <span class="lbl" id="goalEtaK">Reaches the goal at · New York time</span>
           <span class="eta-v" id="goalEta">Fri, Jan 1 · 12:00 AM</span>
@@ -786,13 +823,17 @@ body.v-clock .side{display:none}
     </div>
 
     <form class="panel" id="params" novalidate>
-      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$500 → $10K</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
+      <div class="ph"><div class="ph-l"><h2>Parameters</h2><span class="pill gold" id="paramsPlan">$5,000 → $1M</span></div><button type="button" class="ghost" id="reset">Reset</button></div>
       <div class="fields">
         <label for="pBal">Starting balance ($)<input id="pBal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pGoal">Goal ($)<input id="pGoal" type="number" min="1" step="any" inputmode="decimal"></label>
         <label for="pDaily">Daily rate (%)<input id="pDaily" type="number" min="0" step="any" inputmode="decimal"></label>
         <label for="pWd">Withdraw share of profit (%)<input id="pWd" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
         <label for="pWdAmt">Withdraw each day ($)<input id="pWdAmt" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label for="pMonthMin">Withdraw at least each month ($)<input id="pMonthMin" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label for="pMonthMax">Withdraw at most each month ($)<input id="pMonthMax" type="number" min="0" step="any" inputmode="decimal" placeholder="no limit"></label>
+        <label for="pMinFrom">Monthly minimum starts in<input id="pMinFrom" type="date"></label>
+        <label for="pMinCap">Monthly minimum at most (% of balance)<input id="pMinCap" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="no limit"></label>
         <label for="pDef">Default start time<select id="pDef"></select></label>
         <label for="pDefEnd">Default end time<select id="pDefEnd"></select></label>
         <label for="pStart">First shift on<input id="pStart" type="date"></label>
@@ -800,11 +841,11 @@ body.v-clock .side{display:none}
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">33.8968% a day, spread over the shift hours.</p>
+      <p class="fine" id="pDerived">1.9271% a day, spread over the shift hours.</p>
       <div class="cust"><button type="button" class="ghost" id="solve">Keep the goal, set the rate for me</button><span id="solveTx"></span></div>
       <div class="cust"><span id="custTx">Every day uses the default start and end. Pick different times for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Every day makes the daily rate on its opening balance, compounding evenly over that day's shift hours, and balances are rounded to the cent each day. In rest hours the balance holds still. Nothing runs past 11:59 PM on the last date. If you set a time for the money to go in, the first shift counts only from then. If a shift would run past the next day's start time, it ends when that next shift starts. Times are New York.</p>
-      <p class="fine">Take money out on single days in the My plan tab of the spreadsheet. It leaves at the end of that day's shift, and the goal counts what's left after the last one. Reset puts back $500 on Dec 21, $1,000 out on Dec 28, and the $10,000 goal.</p>
+      <p class="fine">Take money out on single days in the My plan tab of the spreadsheet. It leaves at the end of that day's shift, and the goal counts what's left after the last one. Reset puts the option on screen back to how it started.</p>
       <p class="sync" id="sync" data-s="local">Saved in this browser.</p>
     </form>
   </section>
@@ -1000,7 +1041,7 @@ body.v-clock .side{display:none}
   </section>
   </div>
 
-  <footer>Projection only: the Growth Reactor calculates every figure from its parameters, and the Trade Manager works out stakes from the results you log. Nothing is read from a broker or any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. The Growth Reactor runs one plan: $500 on Dec 21 to $10,000 by the end of Dec 31, with $1,000 taken out on Dec 28.</footer>
+  <footer>Projection only: the Growth Reactor calculates every figure from its parameters, and the Trade Manager works out stakes from the results you log. Nothing is read from a broker or any account. Times are New York (America/New_York), worked out automatically from your device's clock wherever you are. The Growth Reactor has two plans, switched at the top: Option 1, $5,000 on Jan 1, 2027 to $100,000 by May 9, 2027, and Option 2, $5,000 on Jan 1, 2027 to $1,000,000 by Dec 31, 2027, both taking 10% of each day's profit out, and at least $3,000 every month.</footer>
   </main>
 </div>
 
@@ -1019,41 +1060,113 @@ const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /* ---------- the two plans: same model, each with its own defaults, browser save and account save ---------- */
 const LS = "growth-reactor-ledger:params:";
-const PLAN_KEY = "growth-reactor-ledger:plan", TAB_KEY = "growth-reactor-ledger:tab";
+const PLAN_KEY = "growth-reactor-ledger:plan:v3", TAB_KEY = "growth-reactor-ledger:tab";
 function readOld(v) {
   try { const o = JSON.parse(localStorage.getItem(LS + v) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
 }
-// The viewer's own plan: $500 on Mon, Dec 21 to $10,000 by the end of Thu, Dec 31, with $1,000 out at the end of Mon,
-// Dec 28. The goal stays fixed, so the daily rate is worked out to land on it: 33.8968% a day. (Until Dec 21 the plan ran
-// from $2,400 to $100,000 at 40.7144% a day.)
+// The viewer's own plans for 2027, switched in the header. Both start with $5,000 on Fri, Jan 1, take 10% of each day's
+// profit out at the end of its shift, run 3 PM – 12 AM shifts and end with $1,000,000 on Fri, Dec 31, 2027. The goal stays
+// fixed and the daily rate is worked out to land on it.
+//   (Option 1 (jul, added Dec 23: the $3,000 monthly minimum from July, about 1.62% a day) was removed on Dec 24 at the
+//   viewer's request; the other options keep their names, and its saves are left alone.)
+//   Option 2 (o2): since Dec 24, to $100,000 by Dec 31, 2027 with Option 4's debt plan (debt-free after September): about
+//     1.74% a day. (Before, to $1,000,000 taking $2,500 to $3,000 a month, the minimum never more than 10% of the balance,
+//     about 1.66% a day; monthMin, monthMax and minCap still work from Parameters.)
+//   Option 3 (o3, added Dec 24): to $10,000,000 by Dec 31, 2027. First it took Option 2's payouts (about 2.25% a day); later
+//     the same day it became the faster debt plan: the same debts as Option 4, debt-free after June (payJun): about 2.44% a day.
+//   Option 4 (debt, added Dec 24): to $1,000,000, taking out exactly what the viewer's debts and living costs need each
+//     month (DEBT, below); debt-free after September: about 1.93% a day. It opens first and has its own Debts tab.
+// (An earlier Option 1, $5,000 → $100,000 by May 9, was dropped on Dec 23; its saves are left alone.)
+// At least $3,000 comes out each calendar month (monthMin): on the month's last plan day, whatever 10% of profit left
+// short of it is taken out too.
+// (Until Dec 23 it took a flat $200 out every day, which needed 4.0005% a day. Saves from then keep
+// everything except the withdrawal, which moves to 10% of profit.)
+// (The December 2026 plans before them were short sprints to Dec 31.) 
 // The daily rate is split over however many hours that day's shift has, so changing start or end
 // times never changes a day's total or the goal. With the goal locked (lock: true), a change of balance, dates or
 // withdrawals works the daily rate out again so the plan still ends on the goal. Typing a rate by hand turns that off.
 // cents: round every day's balance to the cent, as in the viewer's own table (off only for a rate worked out to fit).
-// Saves from the earlier plans (v45 to v40) keep their shift times and withdrawals and move to $500 on Dec 21 and the
-// $10,000 goal. Saves from before that (v39 to v37) hand over their shift times only.
-const timesOf = (o) => ({ ...PLANS.k500.DEF, starts: o.starts, ends: o.ends });
-// the default shift is now 3 PM – 12 AM; saves keep any times picked for single days
-const SHIFT_3PM = (o) => (o ? { ...o, defStart: 15, defEnd: 0 } : null);
-const FINAL_GOAL = 10000;
-const keepGoal = (old) => ({ ...old, goal: FINAL_GOAL, end: "2026-12-31", lock: true });              // the rate is solved when it loads
-const fromToday = (old) => ({ ...keepGoal(old), bal: 500, start: "2026-12-21", from: -1 });
-let freshPlan = false;                           // true on the first visit with this plan: open on the plan tab
+// On a first visit the plan takes its default shift times from Option 1's save (v48, v47), if there is one.
+const toNew = (o, id = "o2") => ({ ...PLANS[id].DEF, defStart: o.defStart >= 0 && o.defStart <= 23 ? o.defStart : 15, defEnd: o.defEnd >= 0 && o.defEnd <= 23 ? o.defEnd : 0 });
+let freshPlan = false, freshDebt = false;                           // true on the first visit with this plan: open on the plan tab
+/* ---------- Option 4: the viewer's debts, paid from the plan's withdrawals ---------- */
+// Given by the viewer on Dec 24, 2026 (later that day they took out a $5,000 personal loan paid at $1,000 a month, and set
+// Chand to a fixed $1,000 a month, paid off in September). rate: interest a month. pay: what goes to the debt in each month of the plan, from its
+// first month; "off" pays whatever is left, and a debt gets nothing once it is paid. Every debt gets something every month
+// until it is paid. Montclair is worked out at 25% a year (they said 18 to 25%); Discover is 1% a month. Their job's $1,200 a
+// month covers $1,200 of the $1,225 for rent ($625), food ($400) and transit ($200); trading covers the other $25 and every
+// payment, taken out at the end of each month's last shift.
+const DEBT = {
+  living: 1225, job: 1200,
+  debts: [
+    { n: "Capital One", bal: 2087.55, rate: 0.30 / 12, rTx: "30% a year", pay: [100, 100, "off"], payJun: [100, 100, "off"] },
+    { n: "Montclair", bal: 49791, rate: 0.25 / 12, rTx: "18–25% a year (worked out at 25%)", pay: [650, 650, 650, 650, 650, 650, 650, 650, "off"], payJun: [650, 650, 650, 650, 650, "off"] },
+    { n: "Discover", bal: 5874, rate: 0.01, rTx: "1% a month", pay: [104, 104, 104, 104, 104, 104, 104, 104, "off"], payJun: [104, 104, 104, 104, 104, "off"] },
+    { n: "NAU", bal: 5751, rate: 0, rTx: "fixed $250 a month", pay: [250, 250, 250, 250, 250, 250, 250, 250, "off"], payJun: [250, 250, 250, 250, 250, "off"] },
+    { n: "Robinhood", bal: 522, rate: 0, rTx: "0%", pay: [100, 100, 100, 100, 100, 100], payJun: [100, 100, 100, 100, 100, "off"] },
+    { n: "Chand", bal: 8500, rate: 0, rTx: "0%, $1,000 a month", pay: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000], payJun: [1000, 1000, 1000, 1000, 1000, "off"] },
+    { n: "Ritvik", bal: 7500, rate: 0, rTx: "0%, as soon as possible", pay: [200, 200, 200, 500, 500, 500, "off"], payJun: [200, 200, 200, 200, 200, "off"] },
+    { n: "Tirth", bal: 1200, rate: 0, rTx: "0%, within a year", pay: [100, 100, 100, 200, 200, 200, "off"], payJun: [100, 100, 100, 100, 100, "off"] }
+  ]
+};
+// Two schedules: pay (Option 4: debt-free after September, about 1.93% a day to $1,000,000) and payJun (Option 3: the
+// same minimums, then everything left in June, about 2.44% a day to $10,000,000). A plan picks one with its debt field.
+// month by month from the plan's first month: what each debt gets, what is still owed, and what comes out of trading
+function debtRows(p) {
+  const pk = p.debt === "jun" ? "payJun" : "pay";
+  const s = new Date(parseDate(p.start)), e = new Date(parseDate(p.end)), y0 = s.getUTCFullYear(), m0 = s.getUTCMonth();
+  const nM = Math.max(1, (e.getUTCFullYear() - y0) * 12 + e.getUTCMonth() - m0 + 1);
+  const bal = DEBT.debts.map((x) => x.bal), int = DEBT.debts.map(() => 0), gap = Math.max(0, DEBT.living - DEBT.job), rows = [];
+  for (let k = 0; k < nM; k++) {
+    const key = iso(Date.UTC(y0, m0 + k, 1)).slice(0, 7);
+    const pays = DEBT.debts.map((x, j) => {
+      if (bal[j] <= 0.004) return 0;
+      const it = bal[j] * x.rate; bal[j] += it; int[j] += it;
+      const v = Math.min(bal[j], x[pk][k] === "off" ? bal[j] : x[pk][k] || 0);
+      bal[j] -= v; return v;
+    });
+    const total = pays.reduce((a, b) => a + b, 0);
+    rows.push({ k, key, pays, offs: pays.map((v, j) => v > 0 && bal[j] <= 0.004), total, gap, out: total + gap, left: bal.reduce((a, b) => a + b, 0) });
+  }
+  return { rows, int, owed: DEBT.debts.reduce((a, x) => a + x.bal, 0), free: (rows.find((x) => x.left <= 0.004) || {}).key, byKey: Object.fromEntries(rows.map((x) => [x.key, x])) };
+}
+let DR = null, DRk = "";
+const debtOf = (p) => { const k = p.start + "|" + p.end + "|" + p.debt; if (k !== DRk) { DRk = k; DR = debtRows(p); } return DR; };
+
 const PLANS = {
-  k500: {
-    DEF: { bal: 500, goal: 10000, daily: 33.896763, cents: false, lock: true, wd: 0, wdAmt: 0, outs: { "2026-12-28": 1000 },
-      defStart: 15, defEnd: 0, start: "2026-12-21", from: -1, end: "2026-12-31", starts: {}, ends: {} },
-    key: LS + "v46", doc: "plan-100-10k", legacy: "plan-500-10k-100day", v: 13,
+  o2: {
+    DEF: { bal: 5000, goal: 100000, daily: 1.7438, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "sep", outs: {},
+      defStart: 15, defEnd: 0, start: "2027-01-01", from: -1, end: "2027-12-31", starts: {}, ends: {} },
+    key: LS + "o2:v5", doc: "plan-2027-1m", v: 5,
+    // saves from before Dec 24 (the $2,500 – $3,000 a month plan to $1,000,000) hand over their shift times only
     load() {
-      const now = readOld("v46"); if (now) return now;
-      const v45 = readOld("v45") || readOld("v44"); if (v45) return fromToday(v45);
-      const v43 = readOld("v43"); if (v43) return fromToday(SHIFT_3PM(v43));
-      const v42 = readOld("v42") || readOld("v41"); if (v42) return SHIFT_3PM(fromToday(v42));
-      const v40 = readOld("v40"); if (v40) return SHIFT_3PM(fromToday(v40));
-      freshPlan = true;
-      const old = readOld("v39") || readOld("v38") || readOld("v37"); return old ? timesOf(old) : null;
+      const now = readOld("o2:v5"); if (now) return now;
+      const old = readOld("o2:v4") || readOld("o2:v3") || readOld("o2:v2") || readOld("o2:v1"); return old ? toNew(old, "o2") : null;
     },
-    fromCloud(b) { if (b.v === 13) return b.params; const o = b.v === 12 || b.v === 11 ? b.params : SHIFT_3PM(b.v >= 7 ? b.params : b.v >= 4 ? timesOf(b.params) : null); return o ? fromToday(o) : null; }
+    fromCloud(b) { return b.v === 5 ? b.params : b.v >= 1 ? toNew(b.params, "o2") : null; }
+  },
+  o3: {
+    DEF: { bal: 5000, goal: 10000000, daily: 2.436, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "jun", outs: {},
+      defStart: 15, defEnd: 0, start: "2027-01-01", from: -1, end: "2027-12-31", starts: {}, ends: {} },
+    key: LS + "o3:v2", doc: "plan-2027-10m", v: 2,
+    // first visit: take the shift times Option 3 (when it paid $2,500 – $3,000 a month) or Option 2 already uses
+    load() {
+      const now = readOld("o3:v2"); if (now) return now;
+      const o = readOld("o3:v1") || readOld("o2:v5") || readOld("o2:v4") || readOld("o2:v3"); return o ? toNew(o, "o3") : null;
+    },
+    fromCloud(b) { return b.v === 2 ? b.params : b.v === 1 ? toNew(b.params, "o3") : null; }
+  },
+  debt: {
+    DEF: { bal: 5000, goal: 1000000, daily: 1.9271, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "sep", outs: {},
+      defStart: 15, defEnd: 0, start: "2027-01-01", from: -1, end: "2027-12-31", starts: {}, ends: {} },
+    key: LS + "debt:v1", doc: "plan-2027-debt", v: 1,
+    // first visit: open on the Debts tab, with the shift times Option 2 already uses
+    load() {
+      const now = readOld("debt:v1"); if (now) return now;
+      freshDebt = true;
+      const o = readOld("o2:v5") || readOld("o2:v4") || readOld("o2:v3"); return o ? toNew(o, "debt") : null;
+    },
+    fromCloud(b) { return b.v === 1 ? b.params : null; }
   }
 };
 const hasPlan = (id) => Object.prototype.hasOwnProperty.call(PLANS, id);
@@ -1070,6 +1183,10 @@ function clean(src, id) {
   o.lock = src.lock !== false;
   if (num(src.wd) >= 0 && num(src.wd) <= 100) o.wd = num(src.wd);
   if (num(src.wdAmt) >= 0 && num(src.wdAmt) <= 1e9) o.wdAmt = num(src.wdAmt);
+  if (num(src.monthMin) >= 0 && num(src.monthMin) <= 1e9) o.monthMin = num(src.monthMin);
+  if (num(src.minCap) >= 0 && num(src.minCap) <= 100) o.minCap = num(src.minCap);
+  if (num(src.monthMax) >= 0 && num(src.monthMax) <= 1e9) o.monthMax = num(src.monthMax);
+  if (src.minFrom === "" || (typeof src.minFrom === "string" && !isNaN(parseDate(src.minFrom)))) o.minFrom = src.minFrom;
   const ds = Math.floor(num(src.defStart)); if (ds >= 0 && ds <= 23) o.defStart = ds;
   const de = Math.floor(num(src.defEnd)); if (de >= 0 && de <= 23) o.defEnd = de;
   const fr = Math.floor(num(src.from)); if (fr >= -1 && fr <= 23) o.from = fr;       // -1: when the first shift starts
@@ -1096,7 +1213,7 @@ for (const id in PLANS) {
   // give each plan its own saved copy from the first visit, so later edits to one plan never leak into the other
   try { if (localStorage.getItem(PLANS[id].key) === null) localStorage.setItem(PLANS[id].key, JSON.stringify(PS[id])); } catch (e) {}
 }
-let cur = "k500";
+let cur = "debt";
 try { const a = localStorage.getItem(PLAN_KEY); if (hasPlan(a)) cur = a; } catch (e) {}
 let P = PS[cur];                                 // the plan on screen
 
@@ -1214,6 +1331,7 @@ try { usdC = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD"
 catch (e) { usdC = usd0; }
 const U = (o) => new Intl.DateTimeFormat("en-US", Object.assign({ timeZone: "UTC" }, o));
 const fDay = U({ weekday: "short", month: "short", day: "numeric" });
+const fMonY = U({ month: "long", year: "numeric" });
 const fLong = U({ weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const fMD = U({ month: "short", day: "numeric" });
 const fMon = U({ month: "short" });
@@ -1268,7 +1386,7 @@ function nyNow() {
 // rest becomes the next day's opening balance.
 let M, ver = 0;
 function model(p) {
-  const g = p.daily / 100, q = p.wd / 100, amt = p.wdAmt || 0, L = lenOf(p.defStart, p.defEnd);
+  const sched = p.debt ? debtOf(p).byKey : null, g = p.daily / 100, q = p.wd / 100, amt = p.wdAmt || 0, mm = p.monthMin || 0, mFrom = (p.minFrom || "").slice(0, 7), cap = p.minCap || 0, mx = p.monthMax || 0, L = lenOf(p.defStart, p.defEnd);
   const s = parseDate(p.start), e = parseDate(p.end), stop = e + DAY;       // deadline: midnight after the last date
   const startH = (key) => (own(p.starts, key) ? p.starts[key] : p.defStart);
   const inAt = p.from >= 0 ? s + p.from * HOUR : s;                                   // when the money goes in
@@ -1276,7 +1394,7 @@ function model(p) {
   if (!(D >= 1)) D = 1;
   if (D > 3660) D = 3660;
   const days = [];
-  let open = p.bal, hours = 0;
+  let open = p.bal, hours = 0, mo = 0, ma = 0;                                        // mo: taken out so far this month; ma: the automatic part of it
   for (let i = 0; i < D; i++) {
     const date = s + i * DAY, key = iso(date), custom = own(p.starts, key), customEnd = own(p.ends, key);
     const want = startH(key), wantEnd = customEnd ? p.ends[key] : p.defEnd, tw = date + want * HOUR, ew = tw + lenOf(want, wantEnd) * HOUR;
@@ -1288,8 +1406,20 @@ function model(p) {
     // at the shift's end the withdrawals come out (never more than is there)
     const top = p.cents ? r2(open * (1 + g)) : open * (1 + g), h = Math.pow(open > 0 ? top / open : 1 + g, 1 / n) - 1;
     const profit = p.cents ? r2(top - open) : top - open, out = own(p.outs, key) ? p.outs[key] : 0;
-    const w = Math.min(top, (p.cents ? r2(profit * q) : profit * q) + amt + out), close = p.cents ? r2(top - w) : top - w, re = profit - w;
-    days.push({ i, date, key, want, wantEnd, custom, customEnd, cut, late, t, n, h, e: end, open, top, profit, out, w, r: re, close });
+    const share = q > 0 ? profit * q : 0, auto0 = (p.cents ? r2(share) : share) + amt;
+    // a monthly maximum (mx) stops the daily share once the month's automatic withdrawals reach it: the rest stays invested
+    const room = Math.max(0, p.cents ? r2(mx - ma) : mx - ma), auto = mx > 0 ? Math.min(auto0, room) : auto0, held = auto0 - auto;
+    const mEnd = i === D - 1 || iso(date + DAY).slice(0, 7) !== key.slice(0, 7);
+    // Option 4: the month's debt payments and living costs come out at the end of its last plan day
+    const drow = sched && mEnd ? sched[key.slice(0, 7)] : null, sch = drow ? (p.cents ? r2(drow.out) : drow.out) : 0, w0 = auto + out + sch;
+    // the last plan day of a month tops the month's withdrawals up to the monthly minimum,
+    // which is never more than cap% of that day's balance (so a small account gives less)
+    const need = Math.min(cap > 0 ? Math.min(mm, top * cap / 100) : mm, mx > 0 ? mx : Infinity);
+    const capped = need < mm - 0.004, lack = mEnd && mm > 0 && key.slice(0, 7) >= mFrom ? Math.max(0, need - (mo + w0)) : 0;
+    const w = Math.min(top, w0 + (p.cents ? r2(lack) : lack)), mt = Math.max(0, w - Math.min(top, w0));
+    const close = p.cents ? r2(top - w) : top - w, re = profit - w;
+    mo = mEnd ? 0 : mo + w; ma = mEnd ? 0 : ma + auto;
+    days.push({ i, date, key, want, wantEnd, custom, customEnd, cut, late, t, n, h, e: end, open, top, profit, out, w, mt, held, sch, mEnd, capped, r: re, close });
     open = close; hours += n;
   }
   D = days.length;
@@ -1317,8 +1447,9 @@ function finalOf(p) { const m = model(p); return m.days[m.D - 1].close; }
 function needRate(p) {
   if (p.cents && onGoal(p)) return { daily: p.daily, cents: true };
   const ok = (v) => finalOf({ ...p, daily: v, cents: false }) >= p.goal;
-  if (!ok(1000)) return null;
-  let lo = 0, hi = 1000;
+  let lo = 0, hi = 1;
+  while (!ok(hi) && hi < 1000) { lo = hi; hi *= 2; }
+  if (!ok(hi)) return null;
   for (let n = 0; n < 64; n++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }
   const nice = { daily: Math.max(0.01, r2(hi)), cents: true };
   return onGoal({ ...p, ...nice }) ? nice : { daily: Math.max(hi, 0.001), cents: false };
@@ -1339,7 +1470,16 @@ function outsTx() {
   const L = M.days.filter((d) => d.out > 0);
   return !L.length ? "" : L.length < 3 ? L.map((d) => `${gFmt(d.out)} taken out on ${fDay.format(d.date)}`).join(", ") : `${gFmt(L.reduce((a, d) => a + d.out, 0))} taken out over ${L.length} days`;
 }
-const allOutTx = () => [P.wd ? `${pctTx(P.wd)} of each day's profit taken out` : "", P.wdAmt ? `${gFmt(P.wdAmt)} taken out every day` : "", outsTx()].filter(Boolean).join(", ") || "nothing taken out";
+// " from July 2027" when the monthly minimum starts after the plan's first month
+const minFromTx = (p = P) => (p.minFrom && p.minFrom.slice(0, 7) > p.start.slice(0, 7) ? ` from ${fMonY.format(parseDate(p.minFrom))}` : "");
+// the monthly limits in words: "$2,500 to $3,000 a month (the minimum capped at 10% of the balance)"
+function monthTx(p = P) {
+  const lo = p.monthMin || 0, hi = p.monthMax || 0;
+  if (!lo && !hi) return "";
+  const amt = lo && hi ? `${gFmt(lo)} to ${gFmt(hi)} a month` : lo ? `at least ${gFmt(lo)} a month` : `at most ${gFmt(hi)} a month`;
+  return amt + (lo ? minFromTx(p) : "") + (lo && p.minCap ? ` (the minimum capped at ${pctTx(p.minCap)} of the balance)` : "");
+}
+const allOutTx = () => [P.debt ? "debt payments and living costs each month (see the Debts tab)" : "", P.wd ? `${pctTx(P.wd)} of each day's profit taken out` : "", P.wdAmt ? `${gFmt(P.wdAmt)} taken out every day` : "", monthTx(), outsTx()].filter(Boolean).join(", ") || "nothing taken out";
 const shiftTx = (d) => `${fH.format(d.t)} – ${fH.format(d.e)}${d.n === 24 ? " (24 hrs)" : ""}`;
 function idxAt(ms) {            // last day whose shift has started by ms, or -1
   let lo = 0, hi = M.D - 1, ans = -1;
@@ -1903,17 +2043,19 @@ function drawChart(st) {
 }
 
 /* ---------- parameters ---------- */
-const F = { bal: $("pBal"), goal: $("pGoal"), daily: $("pDaily"), wd: $("pWd"), wdAmt: $("pWdAmt"), defStart: $("pDef"), defEnd: $("pDefEnd"), start: $("pStart"), from: $("pFrom"), end: $("pEnd") };
+const F = { bal: $("pBal"), goal: $("pGoal"), daily: $("pDaily"), wd: $("pWd"), wdAmt: $("pWdAmt"), monthMin: $("pMonthMin"), monthMax: $("pMonthMax"), minFrom: $("pMinFrom"), minCap: $("pMinCap"), defStart: $("pDef"), defEnd: $("pDefEnd"), start: $("pStart"), from: $("pFrom"), end: $("pEnd") };
 F.defStart.innerHTML = optsHtml(-1);
 F.from.innerHTML = `<option value="-1">When the first shift starts</option>` + optsHtml(-1);
 const subTx = () => `Projection · ${usd0.format(P.bal)} → ${gFmt(P.goal)} · ${pct3(P.daily)} a day from ${fDay.format(M.days[0].date)} to ${fDay.format(M.days[M.D - 1].date)} · shift ${hourTx(P.defStart)} – ${hourTx(P.defEnd)} · ${allOutTx()}`;
 function fillForm() {
   F.defEnd.innerHTML = endOpts(P.defStart, P.defEnd);
   for (const k in F) F[k].value = P[k];
+  if (!P.monthMax) F.monthMax.value = "";                 // 0: no limit
+  if (!P.minCap) F.minCap.value = "";
   F.daily.value = P.lock ? rate4(P.daily) : +P.daily.toFixed(6);
 }
 function readForm() {
-  const v = { bal: parseFloat(F.bal.value), goal: parseFloat(F.goal.value), daily: parseFloat(F.daily.value), wd: parseFloat(F.wd.value), wdAmt: F.wdAmt.value === "" ? 0 : parseFloat(F.wdAmt.value),
+  const v = { bal: parseFloat(F.bal.value), goal: parseFloat(F.goal.value), daily: parseFloat(F.daily.value), wd: parseFloat(F.wd.value), wdAmt: F.wdAmt.value === "" ? 0 : parseFloat(F.wdAmt.value), monthMin: F.monthMin.value === "" ? 0 : parseFloat(F.monthMin.value), monthMax: F.monthMax.value === "" ? 0 : parseFloat(F.monthMax.value), minFrom: F.minFrom.value, minCap: F.minCap.value === "" ? 0 : parseFloat(F.minCap.value),
     defStart: parseInt(F.defStart.value, 10), defEnd: parseInt(F.defEnd.value, 10), start: F.start.value, from: parseInt(F.from.value, 10), end: F.end.value };
   const bad = {}; let msg = "";
   const flag = (k, t) => { bad[k] = true; if (!msg) msg = t; };
@@ -1922,6 +2064,11 @@ function readForm() {
   if (!(v.daily > 0 && v.daily <= 1000)) flag("daily", "Daily rate must be more than 0% and at most 1000%.");
   if (!(v.wd >= 0 && v.wd <= 100)) flag("wd", "Withdraw share must be between 0% and 100%.");
   if (!(v.wdAmt >= 0)) flag("wdAmt", "The daily withdrawal can't be below $0.");
+  if (!(v.monthMin >= 0)) flag("monthMin", "The monthly minimum can't be below $0.");
+  if (!(v.monthMax >= 0)) flag("monthMax", "The monthly maximum can't be below $0.");
+  else if (v.monthMax > 0 && v.monthMin > v.monthMax) flag("monthMax", "The monthly maximum can't be below the monthly minimum.");
+  if (!(v.minCap >= 0 && v.minCap <= 100)) flag("minCap", "The cap on the monthly minimum must be between 0% and 100% (0 means no cap).");
+  if (v.minFrom && isNaN(parseDate(v.minFrom))) flag("minFrom", "Pick the month the minimum starts in, or leave it empty for the first month.");
   if (!(v.defStart >= 0 && v.defStart <= 23)) flag("defStart", "Pick a default start time.");
   if (!(v.defEnd >= 0 && v.defEnd <= 23)) flag("defEnd", "Pick a default end time.");
   const s = parseDate(v.start), e = parseDate(v.end);
@@ -1940,19 +2087,21 @@ function readForm() {
 function renderStatic() {
   $("sub").textContent = view === "trade" ? tmSubTx() : subTx();
   $("daysNote").textContent = `All 24 hours of each date, New York time. Pick when each day's shift starts and ends in the Start and End columns. Every day makes ${pct3(P.daily)} in all, spread over its shift hours; hours outside the shift hold the balance. Red = completed · Green = remaining · Gold line = withdrawal · Gold ★ = goal hour. Tap a row to open its hours.`;
-  $("planNote").textContent = `Balance is what each day opens with. To take money out on a day, type it in the Take out column: it leaves at the end of that day's shift, after the day's profit. Tap a row to see its hours.`;
+  $("planNote").textContent = `Balance is what each day opens with. Withdrawals leave at the end of each day's shift, after the day's profit${P.monthMin ? `; on the last day of each month, anything needed to reach ${gFmt(P.monthMin)} for that month comes out too${P.minCap ? `, though never more than ${pctTx(P.minCap)} of the balance` : ""}${minFromTx() ? `, starting with ${fMonY.format(parseDate(P.minFrom))}` : ""}` : ""}${P.monthMax ? `; once a month's withdrawals reach ${gFmt(P.monthMax)}, nothing more comes out that month and the rest of the profit stays invested` : ""}. To take extra out on a day, type it in the Take out column. Tap a row to see its hours.`;
   $("pDerived").textContent = `Each day makes ${pct3(P.daily)}, spread over that day's shift hours: ${pct3((Math.pow(1 + P.daily / 100, 1 / M.L) - 1) * 100)} an hour in a ${M.L}-hour shift, more in a shorter one. Changing the times never changes a day's total or the goal.` +
     (hasOut() ? ` ${usd.format(M.days.reduce((a, x) => a + x.w, 0))} comes out in all.` : "");
   const nr = needRate(P), need = nr && nr.daily;
   const fin = M.days[M.D - 1].close, miss = "Even 1000% a day doesn't reach the goal in these dates.";
   $("solve").hidden = P.lock;
   $("solve").disabled = need === null;
-  $("solveTx").textContent = need === null ? miss :
+  const rough = need !== null && P.lock && Math.abs(fin - P.goal) > P.goal * 0.005;
+  const roughTx = `The ${gFmt(P.wdAmt)} taken out each day eats almost all of the profit from a ${gFmt(P.bal)} start, so this plan can't land on ${gFmt(P.goal)}: the smallest change in rate swings the ending balance from nothing to far past the goal. Raise the starting balance or lower the daily withdrawal.`;
+  $("solveTx").textContent = need === null ? miss : rough ? roughTx :
     P.lock ? `The goal stays at ${gFmt(P.goal)}. Change the balance, dates or withdrawals and the daily rate works itself out again. Typing your own rate turns this off.` :
     `You set this rate yourself, so the ending balance (${usd.format(fin)}) moves when the balance, dates or withdrawals change. To end on ${gFmt(P.goal)} you need ${pct3(need)} a day.`;
   $("qLock").checked = P.lock;
   $("qGoal").textContent = gFmt(P.goal);
-  $("qRate").textContent = need === null ? miss : P.lock ? `${pct3(P.daily)} a day, whatever the hours` : `Off: ${pct3(P.daily)} a day ends at ${usd.format(fin)}`;
+  $("qRate").textContent = need === null ? miss : rough ? `Can't land on the goal: the daily ${gFmt(P.wdAmt)} takes almost all the profit` : P.lock ? `${pct3(P.daily)} a day, whatever the hours` : `Off: ${pct3(P.daily)} a day ends at ${usd.format(fin)}`;
   const n = M.days.filter((d) => d.custom || d.customEnd).length, cut = M.days.filter((d) => d.cut).length, usual = `${hourTx(P.defStart)} – ${hourTx(P.defEnd)}`;
   $("custTx").textContent = (n ? `${n} of ${M.D} days ${n === 1 ? "has its" : "have their"} own times; the rest run ${usual}.` :
     `Every day runs ${usual}. Pick different times for any day in the spreadsheet, the shift ledger or the day map.`) +
@@ -1997,9 +2146,16 @@ $("scLog").addEventListener("click", () => setScale("log"));
 
 /* ---------- spreadsheet views (rows are calendar dates, 24 hours each) ---------- */
 let sheetTab = "days", hView = "one", hDaySel = null, sheetKey = "";
-try { const t = localStorage.getItem(TAB_KEY) || localStorage.getItem(PLANS[cur].key + ":tab"); if (t === "days" || t === "hours" || t === "plan" || t === "one") sheetTab = t; } catch (e) {}
+try { const t = localStorage.getItem(TAB_KEY) || localStorage.getItem(PLANS[cur].key + ":tab"); if (t === "days" || t === "hours" || t === "plan" || t === "one" || t === "month" || t === "debt") sheetTab = t; } catch (e) {}
 if (freshPlan) sheetTab = "plan";
-const TABS = { days: [$("tabDays"), $("pnDays"), $("wrapDays")], hours: [$("tabHours"), $("pnHours"), $("wrapHours")], plan: [$("tabPlan"), $("pnPlan"), $("wrapPlan")], one: [$("tabOne"), $("pnOne"), $("wrapOne")] };
+if (freshDebt && P.debt) sheetTab = "debt";
+if (sheetTab === "debt" && !P.debt) sheetTab = "plan";
+const TABS = { days: [$("tabDays"), $("pnDays"), $("wrapDays")], hours: [$("tabHours"), $("pnHours"), $("wrapHours")], plan: [$("tabPlan"), $("pnPlan"), $("wrapPlan")], one: [$("tabOne"), $("pnOne"), $("wrapOne")], month: [$("tabMonth"), $("pnMonth"), $("wrapMonth")], debt: [$("tabDebt"), $("pnDebt"), $("wrapDebt")] };
+// the Debts tab is there only for a plan that pays debts (Option 4)
+function syncDebtTab() {
+  $("tabDebt").hidden = !P.debt;
+  if (!P.debt && sheetTab === "debt") showTab("plan");
+}
 const rowOf = (ms) => Math.floor((ms - M.s) / DAY);
 const rowNow = (st) => Math.max(0, Math.min(M.R - 1, rowOf(st.now)));
 const selectedRow = (st) => Math.max(0, Math.min(M.R - 1, hDaySel === null ? rowNow(st) : hDaySel));
@@ -2112,8 +2268,12 @@ function renderHours(st) {
   $("tblHours").innerHTML = h;
 }
 
+// what a month's withdrawals came to, against the monthly minimum and maximum (d: the month's last plan day)
+const monthNote = (mOut, d) => (P.debt ? debtMonthTx(d) : monthNote0(mOut, d));
+const debtMonthTx = (d) => { const x = debtOf(P).byKey[d.key.slice(0, 7)]; return x ? `${usd.format(x.total)} to debts + ${usd.format(x.gap)} living (see Debts)` : ""; };
+const monthNote0 = (mOut, d) => (P.monthMin ? (P.minFrom && d.key.slice(0, 7) < P.minFrom.slice(0, 7) ? `no minimum yet: it starts in ${fMonY.format(parseDate(P.minFrom))}` : P.monthMax && mOut >= P.monthMax - 0.004 ? `the ${gFmt(P.monthMax)} maximum: the rest stays invested` : mOut >= P.monthMin - 0.004 ? `meets the ${gFmt(P.monthMin)} minimum` : d.capped && mOut >= P.minCap / 100 * d.top - 0.01 ? `${pctTx(P.minCap)} of the balance: the ${gFmt(P.monthMin)} minimum is capped while the account is small` : `${usd.format(P.monthMin - mOut)} under the minimum`) : "");
 function renderPlan(st) {
-  let tp = 0, tw = 0, rows = "", nextOut = null;
+  let tp = 0, tw = 0, rows = "", nextOut = null, mOut = 0;
   const LAB = { done: "Done", cur: "Today", next: "Up next", left: "Ahead" };
   for (const d of M.days) {
     const s = dayStatus(st, d.i);
@@ -2122,8 +2282,13 @@ function renderPlan(st) {
     const g = M.goal && M.goal.day === d.i;
     rows += `<tr class="r-${s} click" data-row="${d.i}" tabindex="0"><td class="sc1">${d.i + 1}</td><td class="tl">${fDay.format(d.date)}${g ? ' <span class="star">★</span>' : ""}</td>` +
       `<td class="em">${usd.format(d.open)}</td><td>+${usd.format(d.profit)}</td>` +
-      `<td class="outc"><input class="out${d.out > 0 ? " on" : ""}" type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-out="${d.key}" value="${d.out > 0 ? d.out : ""}" aria-label="Take out on ${fDay.format(d.date)}, dollars">${d.w - d.out > 0.004 ? `<span class="push">${usd.format(d.w)} with the daily amount</span>` : d.out - d.w > 0.004 ? `<span class="push">only ${usd.format(d.w)} is there</span>` : ""}</td>` +
+      `<td class="outc">${d.w - d.out > 0.004 ? `<span class="dly${d.mt > 0.004 || d.sch > 0.004 ? " mt" : ""}" title="${d.sch > 0.004 ? `${fMonY.format(d.date)}: ${usd.format(d.sch)} for debt payments and living costs (see the Debts tab)` : d.mt > 0.004 ? `Includes ${usd.format(d.mt)} so the month reaches ${d.capped ? `${pctTx(P.minCap)} of the balance (the ${gFmt(P.monthMin)} minimum, capped)` : `the ${gFmt(P.monthMin)} minimum`}` : d.held > 0.004 ? `Taken out every day, until the month reaches the ${gFmt(P.monthMax)} maximum (${usd.format(d.held)} of it stays invested)` : "Taken out every day"}">${d.sch > 0.004 ? "<small>debts + living</small> " : d.mt > 0.004 ? "<small>with month top-up</small> " : ""}${usd.format(d.w - d.out)} +</span>` : ""}<input class="out${d.out > 0 ? " on" : ""}" type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-out="${d.key}" value="${d.out > 0 ? d.out : ""}" aria-label="Extra to take out on ${fDay.format(d.date)}, dollars">${d.out - d.w > 0.004 ? `<span class="push">only ${usd.format(d.w)} is there</span>` : ""}</td>` +
       `<td>${usd.format(d.close)}</td><td class="tl"><span class="pill ${s}">${LAB[s]}</span></td></tr>`;
+    mOut += d.w;
+    if (d.mEnd) {
+      rows += `<tr class="r-month"><td class="sc1"></td><td class="tl" colspan="3">${fMonY.format(d.date)} · taken out</td><td class="wd">${usd.format(mOut)}</td><td class="tl" colspan="2">${monthNote(mOut, d)}</td></tr>`;
+      mOut = 0;
+    }
   }
   const last = M.days[M.D - 1], d = st.d, over = st.phase === "done";
   $("planSum").innerHTML =
@@ -2132,9 +2297,91 @@ function renderPlan(st) {
     `<div class="kv"><span>Next withdrawal</span><b class="gold-t">${nextOut ? usd.format(nextOut.w) : "None"}</b><small>${nextOut ? `end of ${fDay.format(nextOut.date)}` : "nothing left to take out"}</small></div>` +
     `<div class="kv"><span>Ends with</span><b>${usd.format(last.close)}</b><small>on ${fDay.format(last.date + DAY)}</small></div>`;
   $("tblPlan").innerHTML =
-    `<thead><tr><th class="sc1">Day</th><th>Date</th><th>Balance</th><th>Profit<small>${pct3(P.daily)}</small></th><th>Take out<small>end of day</small></th><th>Next balance</th><th>Status</th></tr></thead>` +
+    `<thead><tr><th class="sc1">Day</th><th>Date</th><th>Balance</th><th>Profit<small>${pct3(P.daily)}</small></th><th>Take out<small>daily + extra, end of day</small></th><th>Next balance</th><th>Status</th></tr></thead>` +
     `<tbody>${rows}<tr class="r-gold"><td class="sc1">★</td><td class="tl">${fDay.format(last.date + DAY)}</td><td class="em">${usd.format(last.close)}</td><td class="tl" colspan="4">${last.close >= P.goal - 0.004 ? "Goal reached" : `${usd.format(P.goal - last.close)} short of the goal`}</td></tr></tbody>` +
     `<tfoot><tr><td class="sc1">Σ</td><td class="tl">Total</td><td></td><td>+${usd.format(tp)}</td><td class="wd">${usd.format(tw)}</td><td class="em">${usd.format(last.close)}</td><td></td></tr></tfoot>`;
+}
+
+/* ---------- payouts: one row per calendar month ---------- */
+function renderMonths(st) {
+  const ms = [];
+  let m = null;
+  for (const d of M.days) {
+    if (!m) m = { first: d, n: 0, profit: 0, out: 0 };
+    m.n++; m.profit += d.profit; m.out += d.w;
+    if (d.mEnd) { m.last = d; ms.push(m); m = null; }
+  }
+  const LAB = { done: "Paid", cur: "This month", next: "Up next", left: "Ahead" };
+  const stOf = (m) => { const a = dayStatus(st, m.first.i), b = dayStatus(st, m.last.i); return b === "done" ? "done" : a === "left" ? "left" : a === "next" && st.phase === "wait" ? "next" : "cur"; };
+  const top = Math.max(...ms.map((x) => x.out), 0.01);
+  let tp = 0, tw = 0, rows = "";
+  for (const x of ms) {
+    const s = stOf(x);
+    tp += x.profit; tw += x.out;
+    rows += `<tr class="r-${s}"><td class="sc1">${fMon.format(x.first.date)}</td><td class="tl">${fMonY.format(x.first.date)}</td><td>${x.n}</td><td>${usd.format(x.first.open)}</td><td>+${usd.format(x.profit)}</td>` +
+      `<td class="wd"><b>${usd.format(x.out)}</b><span class="mbar"><i style="width:${(x.out / top * 100).toFixed(1)}%"></i></span></td><td>${usd.format(x.profit - x.out)}</td>` +
+      `<td class="em">${usd.format(x.last.close)}</td><td class="tl mnote">${monthNote(x.out, x.last)}</td><td class="tl"><span class="pill ${s}">${LAB[s]}</span></td></tr>`;
+  }
+  const last = M.days[M.D - 1], now = ms.find((x) => stOf(x) !== "done") || ms[ms.length - 1];
+  const nowK = st.phase === "done" ? "Last month" : stOf(now) === "next" ? "First month" : "This month";
+  $("monSum").innerHTML =
+    `<div class="kv"><span>Paid out in all</span><b class="gold-t">${usd.format(tw)}</b><small>over ${plural(ms.length, "month", "months")}</small></div>` +
+    `<div class="kv"><span>Average a month</span><b>${usd.format(tw / ms.length)}</b><small>first ${usd0.format(Math.round(ms[0].out))} · last ${usd0.format(Math.round(ms[ms.length - 1].out))}</small></div>` +
+    `<div class="kv"><span>${nowK}</span><b class="gold-t">${usd.format(now.out)}</b><small>${fMonY.format(now.first.date)}</small></div>` +
+    `<div class="kv"><span>Stays invested</span><b>${usd.format(tp - tw)}</b><small>of ${usd.format(tp)} profit · ends with ${usd.format(last.close)}</small></div>`;
+  $("monNote").textContent = `Paid out is everything taken out in that month: ${allOutTx()}. Stays invested is the month's profit that wasn't paid out, which keeps growing the balance.`;
+  $("tblMonth").innerHTML =
+    `<thead><tr><th class="sc1">Mon</th><th>Month</th><th>Days</th><th>Opens with</th><th>Profit</th><th>Paid out</th><th>Stays invested</th><th>Ends with</th><th>Note</th><th>Status</th></tr></thead>` +
+    `<tbody>${rows}</tbody>` +
+    `<tfoot><tr><td class="sc1">Σ</td><td class="tl">Total</td><td>${M.D}</td><td>${usd.format(P.bal)}</td><td>+${usd.format(tp)}</td><td class="wd">${usd.format(tw)}</td><td>${usd.format(tp - tw)}</td><td class="em">${usd.format(last.close)}</td><td class="tl mnote">${last.close >= P.goal - 0.004 ? "Goal reached" : `${usd.format(P.goal - last.close)} short of the goal`}</td><td></td></tr></tfoot>`;
+}
+
+/* ---------- debts (Option 4): who gets what, month by month ---------- */
+function renderDebts(st) {
+  const R = debtOf(P), X = DEBT.debts, mon = (key) => fMon.format(parseDate(key + "-01"));
+  const stOf = (row) => {
+    const ds = M.days.filter((d) => d.key.slice(0, 7) === row.key);
+    if (!ds.length) return "left";
+    const a = dayStatus(st, ds[0].i), b = dayStatus(st, ds[ds.length - 1].i);
+    return b === "done" ? "done" : a === "left" ? "left" : a === "next" && st.phase === "wait" ? "next" : "cur";
+  };
+  const LAB = { done: "Paid", cur: "This month", next: "Up next", left: "Ahead" };
+  // "$200/mo Jan–Mar · $500/mo Apr–Jun · $6,400 in Jul"
+  const planTx = (j) => {
+    const g = [];
+    for (const row of R.rows) {
+      const v = Math.round(row.pays[j]);
+      if (v <= 0) continue;
+      const last = g[g.length - 1];
+      if (last && last.v === v && last.k === row.k - 1) { last.k = row.k; last.to = row.key; } else g.push({ v, k: row.k, from: row.key, to: row.key });
+    }
+    return g.map((x) => (x.from === x.to ? `${usd0.format(x.v)} in ${mon(x.from)}` : `${usd0.format(x.v)}/mo ${mon(x.from)}–${mon(x.to)}`)).join(" · ");
+  };
+  const offAt = X.map((x, j) => R.rows.find((row) => row.offs[j]));
+  const intTot = R.int.reduce((a, b) => a + b, 0), top = X.reduce((b, x, j) => (R.int[j] > R.int[b] ? j : b), 0);
+  const now = R.rows.find((row) => stOf(row) !== "done") || R.rows[R.rows.length - 1];
+  const nowK = st.phase === "done" ? "Last month" : stOf(now) === "next" ? "First month" : "This month";
+  $("debtSum").innerHTML =
+    `<div class="kv"><span>Owed now</span><b>${usd.format(R.owed)}</b><small>${X.length} debts</small></div>` +
+    `<div class="kv"><span>Debt-free</span><b class="gold-t">${R.free ? fMonY.format(parseDate(R.free + "-01")) : "Not in this plan"}</b><small>${R.free ? "after that month's payments" : `${usd.format(R.rows[R.rows.length - 1].left)} still owed at the end`}</small></div>` +
+    `<div class="kv"><span>Interest along the way</span><b>${usd.format(intTot)}</b><small>${intTot > 0 ? `mostly ${X[top].n}` : "none"}</small></div>` +
+    `<div class="kv"><span>${nowK}: take out</span><b class="gold-t">${usd.format(now.out)}</b><small>${fMonY.format(parseDate(now.key + "-01"))} · ${now.pays.filter((v) => v > 0.004).length} payments + ${usd.format(now.gap)} living</small></div>`;
+  $("debtNote").textContent = `Your job's ${usd0.format(DEBT.job)} a month covers ${usd0.format(Math.min(DEBT.job, DEBT.living))} of the ${usd0.format(DEBT.living)} for rent, food and transit. Trading covers ${DEBT.living > DEBT.job ? `the other ${usd0.format(DEBT.living - DEBT.job)} and ` : ""}every payment below, taken out at the end of each month's last shift. If a month comes up short, pay in this order: the Capital One, Montclair, Discover and NAU payments first, then Robinhood, then Chand, Ritvik and Tirth, who charge no interest.`;
+  $("tblDebtWho").innerHTML =
+    `<thead><tr><th class="sc1">#</th><th>Debt</th><th>Owed now</th><th>Interest</th><th>Payments</th><th>Paid off</th><th>Interest paid</th></tr></thead><tbody>` +
+    X.map((x, j) => `<tr><td class="sc1">${j + 1}</td><td class="tl">${x.n}</td><td>${usd.format(x.bal)}</td><td class="tl">${x.rTx}</td><td class="tl dplan">${planTx(j)}</td>` +
+      `<td class="tl">${offAt[j] ? fMonY.format(parseDate(offAt[j].key + "-01")) : "Not yet"}</td><td>${R.int[j] > 0.004 ? usd.format(R.int[j]) : "—"}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td class="sc1">Σ</td><td class="tl">Total</td><td>${usd.format(R.owed)}</td><td></td><td></td><td class="tl">${R.free ? fMonY.format(parseDate(R.free + "-01")) : ""}</td><td>${usd.format(intTot)}</td></tr></tfoot>`;
+  const tot = X.map((x, j) => R.rows.reduce((a, row) => a + row.pays[j], 0));
+  $("tblDebt").innerHTML =
+    `<thead><tr><th class="sc1">Mon</th>${X.map((x) => `<th>${x.n}</th>`).join("")}<th>To debts</th><th>Living</th><th>Take out</th><th>Still owed</th><th>Status</th></tr></thead><tbody>` +
+    R.rows.map((row) => {
+      const s = stOf(row);
+      return `<tr class="r-${s}"><td class="sc1">${mon(row.key)}</td>` +
+        row.pays.map((v, j) => (v <= 0.004 ? `<td class="nil">—</td>` : row.offs[j] ? `<td class="off">${usd0.format(Math.round(v))}<small>paid off</small></td>` : `<td>${usd0.format(Math.round(v))}</td>`)).join("") +
+        `<td>${usd.format(row.total)}</td><td>${usd.format(row.gap)}</td><td class="wd"><b>${usd.format(row.out)}</b></td><td class="em">${usd.format(row.left)}</td><td class="tl"><span class="pill ${s}">${LAB[s]}</span></td></tr>`;
+    }).join("") +
+    `</tbody><tfoot><tr><td class="sc1">Σ</td>${tot.map((v) => `<td>${usd0.format(Math.round(v))}</td>`).join("")}<td>${usd.format(tot.reduce((a, b) => a + b, 0))}</td><td>${usd.format(R.rows.reduce((a, row) => a + row.gap, 0))}</td><td class="wd">${usd.format(R.rows.reduce((a, row) => a + row.out, 0))}</td><td class="em">${usd.format(R.rows[R.rows.length - 1].left)}</td><td></td></tr></tfoot>`;
 }
 
 /* ---------- per 1%: how long each +1% takes and what it is worth ---------- */
@@ -2204,6 +2451,8 @@ function renderSheet() {
   if (sheetTab === "days") $("tblDays").innerHTML = renderDaysTable(st);
   else if (sheetTab === "hours") renderHours(st);
   else if (sheetTab === "one") renderOne(st);
+  else if (sheetTab === "month") renderMonths(st);
+  else if (sheetTab === "debt") renderDebts(st);
   else renderPlan(st);
 }
 function scrollWrapTo(wrap, row, cell, leftPad) {
@@ -2228,7 +2477,7 @@ function jumpToNow() {
     const sr = selectedRow(st);
     const row = sr === r && inRange ? wrap.querySelector(`tr[data-h="${r}-${c}"]`) : hView === "all" ? wrap.querySelector(`#hd-${sr}`) : null;
     scrollWrapTo(wrap, row, null, 0);
-  } else if (sheetTab === "one") {
+  } else if (sheetTab === "one" || sheetTab === "month" || sheetTab === "debt") {
     scrollWrapTo(wrap, wrap.querySelector("tr.r-cur"), null, 0);
   } else {
     scrollWrapTo(wrap, st.phase === "wait" && st.di === 0 ? null : wrap.querySelector(`tr[data-row="${st.di}"]`), null, 0);
@@ -2263,8 +2512,9 @@ function goRow(r) {
 }
 function openRow(r) { hDaySel = r; hView = "one"; showTab("hours"); }
 for (const k in TABS) TABS[k][0].addEventListener("click", () => showTab(k));
+$("tabDebt").hidden = !P.debt;
 $("tabs").addEventListener("keydown", (e) => {
-  const order = ["plan", "days", "hours", "one"], N = order.length; let n = order.indexOf(sheetTab);
+  const order = ["plan", "month", "debt", "days", "hours", "one"].filter((k) => !TABS[k][0].hidden), N = order.length; let n = order.indexOf(sheetTab);
   if (e.key === "ArrowRight") n = (n + 1) % N; else if (e.key === "ArrowLeft") n = (n + N - 1) % N; else return;
   e.preventDefault(); showTab(order[n]); TABS[order[n]][0].focus();
 });
@@ -2293,14 +2543,18 @@ for (const id of ["tblDays", "tblPlan"]) {
 
 /* ---------- plan switch ---------- */
 const PS_BTNS = [...document.querySelectorAll(".ps-btn")];
+const fEnd = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 function renderSwitch() {
   for (const b of PS_BTNS) {
     const id = b.dataset.plan, p = id === cur ? P : PS[id], on = id === cur;
-    const rate = `${pct3(p.daily)} a day`;
+    const rate = `${pct3(p.daily)} a day`, mf = minFromTx(p);
+    const kF = (v) => (v >= 1000 ? `$${+(v / 1000).toFixed(1)}K` : gFmt(v));
+    const amtTx = p.monthMin && p.monthMax ? `${kF(p.monthMin)}–${kF(p.monthMax)}` : p.monthMin ? kF(p.monthMin) : `up to ${kF(p.monthMax)}`;
+    const minTx = p.debt ? `debt-free by ${debtOf(p).free ? fMon.format(parseDate(debtOf(p).free + "-01")) : "—"}` : p.monthMin || p.monthMax ? `${amtTx}/mo${mf ? ` from ${fMon.format(parseDate(p.minFrom))}` : ""}${p.minCap ? ` · cap ${pctTx(p.minCap)}` : mf || !p.monthMin ? "" : " from Jan"}` : `to ${fEnd.format(parseDate(p.end))}`;
     b.setAttribute("aria-pressed", String(on));
     b.querySelector("b").textContent = `${usd0.format(p.bal)} → ${usdC.format(p.goal)}`;
-    b.querySelector("small").textContent = rate;
-    b.setAttribute("aria-label", `${usd0.format(p.bal)} to ${usd0.format(p.goal)} plan, ${rate}`);
+    b.querySelector("small").textContent = `${rate} · ${minTx}`;
+    b.setAttribute("aria-label", `${b.querySelector(".ps-n").textContent}: ${usd0.format(p.bal)} to ${usd0.format(p.goal)} by ${fEnd.format(parseDate(p.end))}, ${rate}${monthTx(p) ? `, ${monthTx(p)}` : ""}`);
   }
   $("paramsPlan").textContent = `${usd0.format(P.bal)} → ${usdC.format(P.goal)}`;
 }
@@ -2312,6 +2566,7 @@ function switchPlan(id) {
   fillForm(); readForm(); rebuild();
   setSync(CS[id].s);
   renderSwitch();
+  syncDebtTab();
   renderSheet(); jumpToNow();
   const main = document.querySelector(".main");
   main.classList.remove("swap"); void main.offsetWidth; main.classList.add("swap");
