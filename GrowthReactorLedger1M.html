@@ -11,7 +11,7 @@
 <style>
 /* Layout: HUD console with a side rail. Side: analog + digital New York clock with seconds and a shift countdown (sticky on wide screens, a card above the page on narrow ones).
    Main: header → status chips + Day/Night switch → spreadsheet (my plan, monthly payouts, by day, by hour, per 1%) → hero row: 24-hour clock with the day's work-shift arc | shift ledger + goal → trajectory chart → day map | parameters.
-   Three plans, the viewer's own, switched in the header (named Options 2, 3 and 4), all from $5,000 on Jan 1, 2027 to Dec 31, 2027: Option 2 to $100,000, Option 3 to $10,000,000 and Option 4 to $1,000,000, all taking out each month exactly what the viewer's debt payments and living costs need (Debts tab), Options 2 and 4 debt-free after September and Option 3 after June. All run 3 PM – 12 AM shifts (start and end pickable for every day).
+   Two plans, the viewer's own, switched in the header (named Option 1, plan o3, and Option 2, plan debt; renamed from Options 3 and 4 on Dec 24), both from $5,000 on Jan 1, 2027 to Dec 31, 2027: Option 1 to $10,000,000 and Option 2 to $1,000,000, both taking out each month exactly what the viewer's debt payments and living costs need (Debts tab), both debt-free by December (Chand by June in Option 1, by September in Option 2). All run 3 PM – 12 AM shifts (start and end pickable for every day).
    Night is the original dark console; Day is a daylight instrument panel. Follows the device until a mode is picked. */
 :root{
   --void:#05070e;
@@ -435,7 +435,7 @@ select[data-end]{width:138px}
 /* ---------- plan switch: flips the whole page between the two plans ---------- */
 .plan-switch{display:grid;gap:6px;min-width:0}
 .ps-k{font-family:var(--f-display);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
-.ps-opts{display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
+.ps-opts{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--hull) 85%,transparent)}
 .ps-btn{display:grid;gap:1px;text-align:left;min-width:124px;padding:9px 16px;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer;transition:background .2s,color .2s}
 .ps-btn + .ps-btn{border-left:1px solid var(--line)}
 .ps-btn b{font-family:var(--f-data);font-weight:700;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -626,15 +626,14 @@ body.v-clock .side{display:none}
       </svg>
       <div>
         <h1>Growth<span>//</span>Reactor</h1>
-        <p class="sub" id="sub">Projection · $5,000 → $1,000,000 · 1.9271% a day from Fri, Jan 1 to Fri, Dec 31 · shift 3 PM – 12 AM · debt payments and living costs each month (see the Debts tab)</p>
+        <p class="sub" id="sub">Projection · $5,000 → $1,000,000 · 1.9895% a day from Fri, Jan 1 to Fri, Dec 31 · shift 3 PM – 12 AM · debt payments and living costs each month (see the Debts tab)</p>
       </div>
     </div>
     <div class="plan-switch">
       <span class="ps-k" id="psK">Plan</span>
       <div class="ps-opts" role="group" aria-labelledby="psK">
-        <button type="button" class="ps-btn" data-plan="o2" aria-pressed="false"><span class="ps-n">Option 2</span><b>$5,000 → $100K</b><small>1.7438% a day · debt-free by Sep</small></button>
-        <button type="button" class="ps-btn" data-plan="o3" aria-pressed="false"><span class="ps-n">Option 3</span><b>$5,000 → $10M</b><small>2.436% a day · debt-free by Jun</small></button>
-        <button type="button" class="ps-btn" data-plan="debt" aria-pressed="true"><span class="ps-n">Option 4</span><b>$5,000 → $1M</b><small>1.9271% a day · debt-free by Sep</small></button>
+        <button type="button" class="ps-btn" data-plan="o3" aria-pressed="false"><span class="ps-n">Option 1</span><b>$5,000 → $10M</b><small>2.433% a day · debt-free by Dec</small></button>
+        <button type="button" class="ps-btn" data-plan="debt" aria-pressed="true"><span class="ps-n">Option 2</span><b>$5,000 → $1M</b><small>1.9895% a day · debt-free by Dec</small></button>
       </div>
     </div>
   </header>
@@ -657,8 +656,8 @@ body.v-clock .side{display:none}
     <span class="chip"><em>Day</em><b id="chDay">01 / 32</b></span>
     <span class="chip"><em>Shift</em><b id="chShift">3 PM – 12 AM</b></span>
     <span class="chip"><em>Hour</em><b id="chHr">— / 8</b></span>
-    <span class="chip"><em>Target</em><b id="chRate">1.9271%/day · 0.2123%/hr</b></span>
-    <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">4 hr 41 min · $50.00</b></button>
+    <span class="chip"><em>Target</em><b id="chRate">1.9895%/day · 0.2191%/hr</b></span>
+    <button type="button" class="chip link" id="chOne" title="Open the Per 1% table"><em>Each 1%</em><b id="chOneTx">4 hr 32 min · $50.00</b></button>
     <a class="chip link" id="chJump" href="#reactor"><em>Jump to</em><b>Live dial ↓</b></a>
     <button type="button" class="chip link" id="chTm" title="Open the Trade Manager"><em>Trade manager</em><b id="chTmTx">—</b></button>
   </div>
@@ -679,12 +678,12 @@ body.v-clock .side{display:none}
       </div>
     </div>
 
-    <p class="split" id="splitLine"><span>Plan ·</span> <b>$5,000 + 1.9271% every day</b> <span>for 365 days, debt payments and living costs each month (see the Debts tab) =</span> <b>$1,000,000.00</b></p>
+    <p class="split" id="splitLine"><span>Plan ·</span> <b>$5,000 + 1.9895% every day</b> <span>for 365 days, debt payments and living costs each month (see the Debts tab) =</span> <b>$1,000,000.00</b></p>
     <div class="startpick every"><b>Every day</b>
       <label for="qStart"><span>Starts at</span><select id="qStart" class="st"></select></label>
       <label for="qEnd"><span>Ends at</span><select id="qEnd" class="st"></select></label>
       <label class="lock" for="qLock"><input type="checkbox" id="qLock" checked><span>Keep goal at <b id="qGoal">$1,000,000</b></span></label>
-      <small id="qRate">1.9271% a day, whatever the hours</small>
+      <small id="qRate">1.9895% a day, whatever the hours</small>
     </div>
     <div role="tabpanel" id="pnDays" aria-labelledby="tabDays">
       <p class="note top" id="daysNote">All 24 hours of each date, New York time. Pick when each day's 8-hour shift starts in the Start column. Work hours add that day's target ÷ 8; rest hours hold the balance. Red = completed · Green = remaining · Gold line = payout · Gold ★ = goal hour. Tap a row to open its hours.</p>
@@ -728,10 +727,10 @@ body.v-clock .side{display:none}
 
     <div role="tabpanel" id="pnOne" aria-labelledby="tabOne" hidden>
       <div class="hsum"><div class="kvs one-sum">
-        <div class="kv"><span>Each 1% takes</span><b id="oneTakes">4 hr 41 min</b><small id="oneRate">at 0.2123% an hour</small></div>
+        <div class="kv"><span>Each 1% takes</span><b id="oneTakes">4 hr 32 min</b><small id="oneRate">at 0.2191% an hour</small></div>
         <div class="kv"><span>1% is worth now</span><b class="gold-t" id="oneWorth">$50.00</b><small id="oneOf">of $5,000.00</small></div>
         <div class="kv"><span id="oneNextK">Next 1% at</span><b id="oneNext">—</b><small id="oneNextTx">—</small></div>
-        <div class="kv"><span>1% steps a shift</span><b id="oneSteps">1.9</b><small id="onePerHr">0.21 an hour</small></div>
+        <div class="kv"><span>1% steps a shift</span><b id="oneSteps">2.0</b><small id="onePerHr">0.22 an hour</small></div>
       </div></div>
       <p class="note top" id="oneNote">Each row is one more 1% on top of the balance before it.</p>
       <div class="hbar">
@@ -841,7 +840,7 @@ body.v-clock .side{display:none}
         <label for="pEnd">Last shift on<input id="pEnd" type="date"></label>
       </div>
       <p class="err" id="perr" role="alert"></p>
-      <p class="fine" id="pDerived">1.9271% a day, spread over the shift hours.</p>
+      <p class="fine" id="pDerived">1.9895% a day, spread over the shift hours.</p>
       <div class="cust"><button type="button" class="ghost" id="solve">Keep the goal, set the rate for me</button><span id="solveTx"></span></div>
       <div class="cust"><span id="custTx">Every day uses the default start and end. Pick different times for any day in the spreadsheet, the shift ledger or the day map.</span><button type="button" class="ghost" id="clearStarts" hidden>Use default for all days</button></div>
       <p class="fine">Changes apply instantly. Every day makes the daily rate on its opening balance, compounding evenly over that day's shift hours, and balances are rounded to the cent each day. In rest hours the balance holds still. Nothing runs past 11:59 PM on the last date. If you set a time for the money to go in, the first shift counts only from then. If a shift would run past the next day's start time, it ends when that next shift starts. Times are New York.</p>
@@ -1069,13 +1068,13 @@ function readOld(v) {
 // fixed and the daily rate is worked out to land on it.
 //   (Option 1 (jul, added Dec 23: the $3,000 monthly minimum from July, about 1.62% a day) was removed on Dec 24 at the
 //   viewer's request; the other options keep their names, and its saves are left alone.)
-//   Option 2 (o2): since Dec 24, to $100,000 by Dec 31, 2027 with Option 4's debt plan (debt-free after September): about
-//     1.74% a day. (Before, to $1,000,000 taking $2,500 to $3,000 a month, the minimum never more than 10% of the balance,
+//   (Option 2 (o2) was removed on Dec 24 at the viewer's request; last it went to $100,000 with Option 4's debt plan, about
+//   2.23% a day. Its saves are left alone and still lend their shift times to a first visit.) (Before, to $1,000,000 taking $2,500 to $3,000 a month, the minimum never more than 10% of the balance,
 //     about 1.66% a day; monthMin, monthMax and minCap still work from Parameters.)
 //   Option 3 (o3, added Dec 24): to $10,000,000 by Dec 31, 2027. First it took Option 2's payouts (about 2.25% a day); later
-//     the same day it became the faster debt plan: the same debts as Option 4, debt-free after June (payJun): about 2.44% a day.
+//     the same day it became the faster debt plan: the same debts as Option 4, Chand paid off in June, everything else gradually by December (payJun): about 2.43% a day.
 //   Option 4 (debt, added Dec 24): to $1,000,000, taking out exactly what the viewer's debts and living costs need each
-//     month (DEBT, below); debt-free after September: about 1.93% a day. It opens first and has its own Debts tab.
+//     month (DEBT, below); every debt but Chand rises gradually and is paid by December: about 1.99% a day. It opens first and has its own Debts tab.
 // (An earlier Option 1, $5,000 → $100,000 by May 9, was dropped on Dec 23; its saves are left alone.)
 // At least $3,000 comes out each calendar month (monthMin): on the month's last plan day, whatever 10% of profit left
 // short of it is taken out too.
@@ -1087,7 +1086,7 @@ function readOld(v) {
 // withdrawals works the daily rate out again so the plan still ends on the goal. Typing a rate by hand turns that off.
 // cents: round every day's balance to the cent, as in the viewer's own table (off only for a rate worked out to fit).
 // On a first visit the plan takes its default shift times from Option 1's save (v48, v47), if there is one.
-const toNew = (o, id = "o2") => ({ ...PLANS[id].DEF, defStart: o.defStart >= 0 && o.defStart <= 23 ? o.defStart : 15, defEnd: o.defEnd >= 0 && o.defEnd <= 23 ? o.defEnd : 0 });
+const toNew = (o, id = "debt") => ({ ...PLANS[id].DEF, defStart: o.defStart >= 0 && o.defStart <= 23 ? o.defStart : 15, defEnd: o.defEnd >= 0 && o.defEnd <= 23 ? o.defEnd : 0 });
 let freshPlan = false, freshDebt = false;                           // true on the first visit with this plan: open on the plan tab
 /* ---------- Option 4: the viewer's debts, paid from the plan's withdrawals ---------- */
 // Given by the viewer on Dec 24, 2026 (later that day they took out a $5,000 personal loan paid at $1,000 a month, and set
@@ -1095,22 +1094,24 @@ let freshPlan = false, freshDebt = false;                           // true on t
 // first month; "off" pays whatever is left, and a debt gets nothing once it is paid. Every debt gets something every month
 // until it is paid. Montclair is worked out at 25% a year (they said 18 to 25%); Discover is 1% a month. Their job's $1,200 a
 // month covers $1,200 of the $1,225 for rent ($625), food ($400) and transit ($200); trading covers the other $25 and every
-// payment, taken out at the end of each month's last shift.
+// payment. Nothing needs paying early except Chand ($1,000 a month): every other debt keeps a small payment while the account
+// is small, then rises month by month and is paid off by Dec 1 (asked for on Dec 24). Every payment is due by the 2nd of the month, so each month's money comes out at the end of the shift on the 1st
+// (on Jan 1 that is almost all starting money, so Tirth waits until February and Chand until March; the rest are paid on Jan 2).
 const DEBT = {
   living: 1225, job: 1200,
   debts: [
-    { n: "Capital One", bal: 2087.55, rate: 0.30 / 12, rTx: "30% a year", pay: [100, 100, "off"], payJun: [100, 100, "off"] },
-    { n: "Montclair", bal: 49791, rate: 0.25 / 12, rTx: "18–25% a year (worked out at 25%)", pay: [650, 650, 650, 650, 650, 650, 650, 650, "off"], payJun: [650, 650, 650, 650, 650, "off"] },
-    { n: "Discover", bal: 5874, rate: 0.01, rTx: "1% a month", pay: [104, 104, 104, 104, 104, 104, 104, 104, "off"], payJun: [104, 104, 104, 104, 104, "off"] },
-    { n: "NAU", bal: 5751, rate: 0, rTx: "fixed $250 a month", pay: [250, 250, 250, 250, 250, 250, 250, 250, "off"], payJun: [250, 250, 250, 250, 250, "off"] },
-    { n: "Robinhood", bal: 522, rate: 0, rTx: "0%", pay: [100, 100, 100, 100, 100, 100], payJun: [100, 100, 100, 100, 100, "off"] },
-    { n: "Chand", bal: 8500, rate: 0, rTx: "0%, $1,000 a month", pay: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000], payJun: [1000, 1000, 1000, 1000, 1000, "off"] },
-    { n: "Ritvik", bal: 7500, rate: 0, rTx: "0%, as soon as possible", pay: [200, 200, 200, 500, 500, 500, "off"], payJun: [200, 200, 200, 200, 200, "off"] },
-    { n: "Tirth", bal: 1200, rate: 0, rTx: "0%, within a year", pay: [100, 100, 100, 200, 200, 200, "off"], payJun: [100, 100, 100, 100, 100, "off"] }
+    { n: "Capital One", bal: 2087.55, rate: 0.30 / 12, rTx: "30% a year", pay: [100, 100, 100, 100, 100, 100, 200, 300, 400, 500, "off"], payJun: [100, 100, 100, 100, 100, 100, 200, 300, 400, 500, "off"] },
+    { n: "Montclair", bal: 49791, rate: 0.25 / 12, rTx: "18–25% a year (worked out at 25%)", pay: [650, 650, 650, 650, 650, 650, 2750, 4150, 6200, 9300, 14000, "off"], payJun: [650, 650, 650, 650, 650, 650, 2750, 4150, 6200, 9300, 14000, "off"] },
+    { n: "Discover", bal: 5874, rate: 0.01, rTx: "1% a month", pay: [104, 104, 104, 104, 104, 104, 300, 500, 700, 1000, 1300, "off"], payJun: [104, 104, 104, 104, 104, 104, 300, 500, 700, 1000, 1300, "off"] },
+    { n: "NAU", bal: 5751, rate: 0, rTx: "$250 a month, then rising", pay: [250, 250, 250, 250, 250, 250, 250, 400, 600, 800, 1000, "off"], payJun: [250, 250, 250, 250, 250, 250, 250, 400, 600, 800, 1000, "off"] },
+    { n: "Robinhood", bal: 522, rate: 0, rTx: "0%", pay: [100, 100, 100, 100, 100, 100], payJun: [100, 100, 100, 100, 100, 100] },
+    { n: "Chand", bal: 8500, rate: 0, rTx: "0%, $1,000 a month from March", pay: [0, 0, 1000, 1000, 1000, 1000, 1000, 1000, "off"], payJun: [0, 0, 1000, 1000, 1000, "off"] },
+    { n: "Ritvik", bal: 7500, rate: 0, rTx: "0%, within a year", pay: [200, 200, 200, 200, 200, 200, 400, 600, 900, 1100, 1400, "off"], payJun: [200, 200, 200, 200, 200, 200, 400, 600, 900, 1100, 1400, "off"] },
+    { n: "Tirth", bal: 1200, rate: 0, rTx: "0%, within a year, from February", pay: [0, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, "off"], payJun: [0, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, "off"] }
   ]
 };
-// Two schedules: pay (Option 4: debt-free after September, about 1.93% a day to $1,000,000) and payJun (Option 3: the
-// same minimums, then everything left in June, about 2.44% a day to $10,000,000). A plan picks one with its debt field.
+// Two schedules: pay (Option 4) and payJun (Option 3). They differ only for Chand: paid off in September in Option 4 and
+// in June in Option 3; everything else rises gradually and finishes by December in both. A plan picks one with its debt field.
 // month by month from the plan's first month: what each debt gets, what is still owed, and what comes out of trading
 function debtRows(p) {
   const pk = p.debt === "jun" ? "payJun" : "pay";
@@ -1134,19 +1135,8 @@ let DR = null, DRk = "";
 const debtOf = (p) => { const k = p.start + "|" + p.end + "|" + p.debt; if (k !== DRk) { DRk = k; DR = debtRows(p); } return DR; };
 
 const PLANS = {
-  o2: {
-    DEF: { bal: 5000, goal: 100000, daily: 1.7438, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "sep", outs: {},
-      defStart: 15, defEnd: 0, start: "2027-01-01", from: -1, end: "2027-12-31", starts: {}, ends: {} },
-    key: LS + "o2:v5", doc: "plan-2027-1m", v: 5,
-    // saves from before Dec 24 (the $2,500 – $3,000 a month plan to $1,000,000) hand over their shift times only
-    load() {
-      const now = readOld("o2:v5"); if (now) return now;
-      const old = readOld("o2:v4") || readOld("o2:v3") || readOld("o2:v2") || readOld("o2:v1"); return old ? toNew(old, "o2") : null;
-    },
-    fromCloud(b) { return b.v === 5 ? b.params : b.v >= 1 ? toNew(b.params, "o2") : null; }
-  },
   o3: {
-    DEF: { bal: 5000, goal: 10000000, daily: 2.436, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "jun", outs: {},
+    DEF: { bal: 5000, goal: 10000000, daily: 2.433, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "jun", outs: {},
       defStart: 15, defEnd: 0, start: "2027-01-01", from: -1, end: "2027-12-31", starts: {}, ends: {} },
     key: LS + "o3:v2", doc: "plan-2027-10m", v: 2,
     // first visit: take the shift times Option 3 (when it paid $2,500 – $3,000 a month) or Option 2 already uses
@@ -1157,7 +1147,7 @@ const PLANS = {
     fromCloud(b) { return b.v === 2 ? b.params : b.v === 1 ? toNew(b.params, "o3") : null; }
   },
   debt: {
-    DEF: { bal: 5000, goal: 1000000, daily: 1.9271, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "sep", outs: {},
+    DEF: { bal: 5000, goal: 1000000, daily: 1.9895, cents: false, lock: true, wd: 0, wdAmt: 0, monthMin: 0, monthMax: 0, minFrom: "", minCap: 0, debt: "sep", outs: {},
       defStart: 15, defEnd: 0, start: "2027-01-01", from: -1, end: "2027-12-31", starts: {}, ends: {} },
     key: LS + "debt:v1", doc: "plan-2027-debt", v: 1,
     // first visit: open on the Debts tab, with the shift times Option 2 already uses
@@ -1409,9 +1399,9 @@ function model(p) {
     const share = q > 0 ? profit * q : 0, auto0 = (p.cents ? r2(share) : share) + amt;
     // a monthly maximum (mx) stops the daily share once the month's automatic withdrawals reach it: the rest stays invested
     const room = Math.max(0, p.cents ? r2(mx - ma) : mx - ma), auto = mx > 0 ? Math.min(auto0, room) : auto0, held = auto0 - auto;
-    const mEnd = i === D - 1 || iso(date + DAY).slice(0, 7) !== key.slice(0, 7);
-    // Option 4: the month's debt payments and living costs come out at the end of its last plan day
-    const drow = sched && mEnd ? sched[key.slice(0, 7)] : null, sch = drow ? (p.cents ? r2(drow.out) : drow.out) : 0, w0 = auto + out + sch;
+    const mEnd = i === D - 1 || iso(date + DAY).slice(0, 7) !== key.slice(0, 7), mStart = i === 0 || iso(date - DAY).slice(0, 7) !== key.slice(0, 7);
+    // debt plans: the month's payments and living costs come out at the end of its first plan day (the 1st), due by the 2nd
+    const drow = sched && mStart ? sched[key.slice(0, 7)] : null, sch = drow ? (p.cents ? r2(drow.out) : drow.out) : 0, w0 = auto + out + sch;
     // the last plan day of a month tops the month's withdrawals up to the monthly minimum,
     // which is never more than cap% of that day's balance (so a small account gives less)
     const need = Math.min(cap > 0 ? Math.min(mm, top * cap / 100) : mm, mx > 0 ? mx : Infinity);
@@ -2366,7 +2356,7 @@ function renderDebts(st) {
     `<div class="kv"><span>Debt-free</span><b class="gold-t">${R.free ? fMonY.format(parseDate(R.free + "-01")) : "Not in this plan"}</b><small>${R.free ? "after that month's payments" : `${usd.format(R.rows[R.rows.length - 1].left)} still owed at the end`}</small></div>` +
     `<div class="kv"><span>Interest along the way</span><b>${usd.format(intTot)}</b><small>${intTot > 0 ? `mostly ${X[top].n}` : "none"}</small></div>` +
     `<div class="kv"><span>${nowK}: take out</span><b class="gold-t">${usd.format(now.out)}</b><small>${fMonY.format(parseDate(now.key + "-01"))} · ${now.pays.filter((v) => v > 0.004).length} payments + ${usd.format(now.gap)} living</small></div>`;
-  $("debtNote").textContent = `Your job's ${usd0.format(DEBT.job)} a month covers ${usd0.format(Math.min(DEBT.job, DEBT.living))} of the ${usd0.format(DEBT.living)} for rent, food and transit. Trading covers ${DEBT.living > DEBT.job ? `the other ${usd0.format(DEBT.living - DEBT.job)} and ` : ""}every payment below, taken out at the end of each month's last shift. If a month comes up short, pay in this order: the Capital One, Montclair, Discover and NAU payments first, then Robinhood, then Chand, Ritvik and Tirth, who charge no interest.`;
+  $("debtNote").textContent = `Your job's ${usd0.format(DEBT.job)} a month covers ${usd0.format(Math.min(DEBT.job, DEBT.living))} of the ${usd0.format(DEBT.living)} for rent, food and transit. Trading covers ${DEBT.living > DEBT.job ? `the other ${usd0.format(DEBT.living - DEBT.job)} and ` : ""}every payment below. Every payment is due by the 2nd, so each month's money comes out at the end of your shift on the 1st. If a month comes up short, pay in this order: the Capital One, Montclair, Discover and NAU payments first, then Robinhood, then Chand, Ritvik and Tirth, who charge no interest.`;
   $("tblDebtWho").innerHTML =
     `<thead><tr><th class="sc1">#</th><th>Debt</th><th>Owed now</th><th>Interest</th><th>Payments</th><th>Paid off</th><th>Interest paid</th></tr></thead><tbody>` +
     X.map((x, j) => `<tr><td class="sc1">${j + 1}</td><td class="tl">${x.n}</td><td>${usd.format(x.bal)}</td><td class="tl">${x.rTx}</td><td class="tl dplan">${planTx(j)}</td>` +
